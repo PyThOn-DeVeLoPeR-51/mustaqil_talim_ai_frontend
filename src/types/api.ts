@@ -50,7 +50,9 @@ export type TaskRead = {
   academic_period?: string | null;
   mode: TaskMode;
   reference_file_path?: string | null;
+  reference_file_url?: string | null;
   instruction_file_path?: string | null;
+  instruction_file_url?: string | null;
   deadline?: string | null;
   is_active: boolean;
   created_at: string;

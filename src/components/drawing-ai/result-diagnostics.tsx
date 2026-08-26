@@ -9,7 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getFileUrl } from "@/lib/api";
+import { getFileUrl, isPdfFileUrl, stripFileUrlQuery } from "@/lib/api";
 import type { ResultRead, TaskRead } from "@/types/api";
 
 type JsonRecord = Record<string, unknown>;
@@ -104,7 +104,7 @@ function modeLabel(mode?: string) {
 }
 
 function fileKind(url?: string | null) {
-  const normalized = (url ?? "").toLowerCase();
+  const normalized = stripFileUrlQuery(url).toLowerCase();
   if (normalized.endsWith(".pdf")) return "PDF";
   if (normalized.endsWith(".png")) return "PNG";
   if (normalized.endsWith(".jpg") || normalized.endsWith(".jpeg")) return "JPG";
@@ -166,6 +166,7 @@ function getReferenceFile(result: ResultRead | null, task?: TaskRead | null) {
   const json = getJson(result);
   const meta = getDrawingAiMetadata(result);
   return (
+    asString(task?.reference_file_url) ??
     asString(task?.reference_file_path) ??
     getFirstString(json, ["reference_file", "reference_file_path", "reference_path", "etalon_file", "etalon_file_path"]) ??
     asString(meta?.reference_file)
@@ -282,8 +283,6 @@ function normalizePreviewItems(
 function PreviewBox({ item }: { item: PreviewItem }) {
   const finalUrl = getFileUrl(item.url);
   const finalOpenUrl = getFileUrl(item.openUrl ?? item.url);
-  const lower = (finalUrl ?? "").toLowerCase();
-
   return (
     <div className="space-y-2 rounded-xl border bg-background p-3">
       <div className="flex items-center justify-between gap-2">
@@ -295,7 +294,7 @@ function PreviewBox({ item }: { item: PreviewItem }) {
 
       {finalUrl ? (
         <div className="overflow-hidden rounded-lg border bg-muted/30">
-          {lower.endsWith(".pdf") ? (
+          {isPdfFileUrl(finalUrl) ? (
             <iframe src={finalUrl} className="h-[520px] w-full" title={item.title} />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
@@ -308,14 +307,13 @@ function PreviewBox({ item }: { item: PreviewItem }) {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span className="break-all">{item.url ? item.url : item.hint}</span>
-        {finalOpenUrl ? (
+      {finalOpenUrl ? (
+        <div className="flex justify-end text-xs">
           <a href={finalOpenUrl} target="_blank" rel="noreferrer" className="whitespace-nowrap text-blue-600 hover:underline">
             Yangi oynada ochish
           </a>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </div>
   );
 }

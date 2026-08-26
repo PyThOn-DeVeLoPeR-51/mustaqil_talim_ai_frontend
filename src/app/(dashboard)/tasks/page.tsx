@@ -865,12 +865,12 @@ export default function TasksPage() {
                     <p className="text-sm text-muted-foreground">
                       {selectedTask.description || "Izoh kiritilmagan."}
                     </p>
-                    {selectedTask.instruction_file_path ? (
+                    {selectedTask.instruction_file_url || selectedTask.instruction_file_path ? (
                       <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-muted/20 p-3 text-sm">
                         <Paperclip className="h-4 w-4 text-muted-foreground" />
                         <span className="text-muted-foreground">Izohga biriktirilgan fayl:</span>
                         <Button asChild size="sm" variant="outline">
-                          <a href={getFileUrl(selectedTask.instruction_file_path) || "#"} target="_blank" rel="noreferrer">
+                          <a href={getFileUrl(selectedTask.instruction_file_url ?? selectedTask.instruction_file_path) || "#"} target="_blank" rel="noreferrer">
                             Faylni ochish
                           </a>
                         </Button>
@@ -1008,8 +1008,8 @@ export default function TasksPage() {
                       <CardTitle className="text-base">Izohga biriktirilgan fayl</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      {selectedTask.instruction_file_path ? (() => {
-                        const instructionUrl = getFileUrl(selectedTask.instruction_file_path);
+                      {selectedTask.instruction_file_url || selectedTask.instruction_file_path ? (() => {
+                        const instructionUrl = getFileUrl(selectedTask.instruction_file_url ?? selectedTask.instruction_file_path);
                         const isPdf = instructionUrl?.toLowerCase().split("?")[0]?.endsWith(".pdf");
 
                         return (
@@ -1050,9 +1050,9 @@ export default function TasksPage() {
                       <CardTitle className="text-base">Reference fayl</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      {selectedTask.reference_file_path ? (
+                      {selectedTask.reference_file_url || selectedTask.reference_file_path ? (
                         (() => {
-                          const referenceUrl = getFileUrl(selectedTask.reference_file_path);
+                          const referenceUrl = getFileUrl(selectedTask.reference_file_url ?? selectedTask.reference_file_path);
 
                           return (
                             <div className="space-y-4">
@@ -1116,7 +1116,7 @@ export default function TasksPage() {
           ) : (
             <div className="grid gap-4">
               {filteredTasks.map((task) => {
-                const fileUrl = getFileUrl(task.reference_file_path || null);
+                const fileUrl = getFileUrl(task.reference_file_url ?? task.reference_file_path ?? null);
                 const assignedCount = task.assigned_student_ids?.length ?? 0;
                 const stats = statsByTask.get(task.id) || calcTaskStats(task, results);
                 const deadlineInfo = formatDeadline(task.deadline);

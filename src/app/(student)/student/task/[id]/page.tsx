@@ -15,7 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import { getFileUrl } from "@/lib/api";
+import { getFileUrl, isPdfFileUrl } from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/error";
 import type { ResultRead, TaskRead } from "@/types/api";
 
@@ -82,6 +82,7 @@ function getResultReferencePath(result: ResultRead | null, task: TaskRead | null
   const meta = asRecord(json.drawing_ai_v2) ?? {};
 
   return (
+    asString(task?.reference_file_url) ??
     asString(task?.reference_file_path) ??
     asString(json.reference_file) ??
     asString(json.reference_file_path) ??
@@ -116,7 +117,7 @@ function PreviewBox({
 
       {finalUrl ? (
         <div className="overflow-hidden rounded-xl border bg-muted/30">
-          {finalUrl.toLowerCase().endsWith(".pdf") ? (
+          {isPdfFileUrl(finalUrl) ? (
             <iframe
               src={finalUrl}
               className="h-[520px] w-full"
@@ -308,7 +309,7 @@ export default function StudentTaskDetailPage() {
         </Card>
       </div>
 
-      {task.instruction_file_path ? (
+      {task.instruction_file_url || task.instruction_file_path ? (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Topshiriq izoh fayli</CardTitle>
@@ -316,7 +317,7 @@ export default function StudentTaskDetailPage() {
           <CardContent>
             <PreviewBox
               title="O‘qituvchi biriktirgan ko‘rsatma fayli"
-              url={task.instruction_file_path}
+              url={task.instruction_file_url ?? task.instruction_file_path}
               hint="Bu topshiriqqa qo‘shimcha ko‘rsatma fayli biriktirilmagan."
             />
           </CardContent>

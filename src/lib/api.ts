@@ -33,7 +33,26 @@ export function getFileUrl(path?: string | null) {
     return `${API_BASE_URL}/uploads/${relative}`;
   }
 
+  // New Storage v1 object keys are private identifiers, not public URLs.
+  // The backend returns a short-lived *_file_url / overlay_url for them.
+  if (/^(tasks|submissions|results|rag)\//.test(normalized)) {
+    return null;
+  }
+
   return `${API_BASE_URL}/${normalized.replace(/^\/+/, "")}`;
+}
+
+export function stripFileUrlQuery(url?: string | null) {
+  if (!url) return "";
+  return url.replaceAll("\\", "/").split("?")[0] || "";
+}
+
+export function isPdfFileUrl(url?: string | null) {
+  return /\.pdf$/i.test(stripFileUrlQuery(url));
+}
+
+export function isImageFileUrl(url?: string | null) {
+  return /\.(png|jpg|jpeg|webp|gif)$/i.test(stripFileUrlQuery(url));
 }
 
 export function getTeacherToken() {
