@@ -18,10 +18,12 @@ function modeLabel(mode: string) {
   return mode === "etalon" ? "Etalon" : "Ixtiyoriy";
 }
 
-function statusLabel(status?: string) {
-  if (status === "evaluated") return "Baholandi";
-  if (status === "failed") return "Xatolik";
-  if (status === "pending") return "Kutilmoqda";
+function statusLabel(status?: string, evaluationStatus?: string | null) {
+  if (evaluationStatus === "queued") return "Navbatda";
+  if (evaluationStatus === "evaluating") return "AI tekshirmoqda";
+  if (evaluationStatus === "evaluated" || status === "evaluated") return "Baholandi";
+  if (evaluationStatus === "failed" || status === "failed") return "Xatolik";
+  if (status === "pending") return "Navbatda";
   return "Boshlanmagan";
 }
 
@@ -112,7 +114,10 @@ export default function StudentTasksPage() {
   }, [tasks, query]);
 
   const evaluatedAttempts = results.filter((item) => item.status === "evaluated");
-  const completedTasks = tasks.filter((task) => (resultsByTask.get(task.id)?.length ?? 0) >= 2).length;
+  const completedTasks = tasks.filter((task) => {
+    const taskResults = resultsByTask.get(task.id) ?? [];
+    return taskResults.filter((item) => item.status === "evaluated" || item.status === "failed").length >= 2;
+  }).length;
   const allScores = evaluatedAttempts
     .map((item) => item.total_score)
     .filter((score): score is number => typeof score === "number");
@@ -199,8 +204,16 @@ export default function StudentTasksPage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="outline">{modeLabel(task.mode)}</Badge>
-                    <Badge variant={latest?.status === "evaluated" ? "default" : latest?.status === "failed" ? "destructive" : "secondary"}>
-                      {statusLabel(latest?.status)}
+                    <Badge
+                      variant={
+                        latest?.status === "evaluated"
+                          ? "default"
+                          : latest?.status === "failed"
+                            ? "destructive"
+                            : "secondary"
+                      }
+                    >
+                      {statusLabel(latest?.status, latest?.evaluation_status)}
                     </Badge>
                     <Badge variant="secondary">{attemptsUsed}/2 urinish</Badge>
                   </div>

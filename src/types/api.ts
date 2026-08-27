@@ -60,6 +60,7 @@ export type TaskRead = {
 };
 
 export type SubmissionStatus = "pending" | "evaluated" | "failed";
+export type EvaluationStatus = "queued" | "evaluating" | "evaluated" | "failed";
 
 export type ResultRead = {
   id: number;
@@ -78,6 +79,9 @@ export type ResultRead = {
   overlay_url?: string | null;
   table_json?: Array<Record<string, unknown>> | null;
   status: SubmissionStatus;
+  evaluation_status?: EvaluationStatus | null;
+  evaluation_progress_percent?: number;
+  evaluation_attempts?: number;
   created_at: string;
 };
 

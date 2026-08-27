@@ -43,15 +43,20 @@ function modeLabel(mode: string) {
   return mode === "etalon" ? "Etalon" : "Ixtiyoriy";
 }
 
-function statusLabel(status: string) {
-  if (status === "evaluated") return "Baholandi";
-  if (status === "failed") return "Xatolik";
-  return "Kutilmoqda";
+function statusLabel(status: string, evaluationStatus?: string | null) {
+  if (evaluationStatus === "queued") return "Navbatda";
+  if (evaluationStatus === "evaluating") return "AI tekshirmoqda";
+  if (evaluationStatus === "evaluated" || status === "evaluated") return "Baholandi";
+  if (evaluationStatus === "failed" || status === "failed") return "Xatolik";
+  return "Navbatda";
 }
 
-function statusVariant(status: string): "default" | "secondary" | "destructive" | "outline" {
-  if (status === "evaluated") return "default";
-  if (status === "failed") return "destructive";
+function statusVariant(
+  status: string,
+  evaluationStatus?: string | null
+): "default" | "secondary" | "destructive" | "outline" {
+  if (evaluationStatus === "evaluated" || status === "evaluated") return "default";
+  if (evaluationStatus === "failed" || status === "failed") return "destructive";
   return "secondary";
 }
 
@@ -106,7 +111,7 @@ function AttemptSummary({ label, attempt }: { label: string; attempt: ResultRead
       <div className="flex items-center justify-between gap-2">
         <div className="font-medium">{label}</div>
         {attempt ? (
-          <Badge variant={statusVariant(attempt.status)}>{statusLabel(attempt.status)}</Badge>
+          <Badge variant={statusVariant(attempt.status, attempt.evaluation_status)}>{statusLabel(attempt.status, attempt.evaluation_status)}</Badge>
         ) : (
           <Badge variant="secondary">Topshirilmagan</Badge>
         )}
@@ -123,7 +128,7 @@ function AttemptDetail({ attempt, attemptNumber }: { attempt: ResultRead; attemp
       <div className="flex flex-wrap gap-2">
         <Badge variant="outline">{modeLabel(attempt.mode)}</Badge>
         <Badge variant="secondary">Urinish: {attemptNumber}/2</Badge>
-        <Badge variant={statusVariant(attempt.status)}>{statusLabel(attempt.status)}</Badge>
+        <Badge variant={statusVariant(attempt.status, attempt.evaluation_status)}>{statusLabel(attempt.status, attempt.evaluation_status)}</Badge>
         <Badge variant="outline">Ball: {scoreText(attempt.total_score)}/100</Badge>
         <Badge variant="outline">Sana: {formatDate(attempt.created_at)}</Badge>
       </div>
@@ -418,7 +423,7 @@ export default function SubmissionsPage() {
                         </TableCell>
 
                         <TableCell className="align-top">
-                          <Badge variant={statusVariant(last.status)}>{statusLabel(last.status)}</Badge>
+                          <Badge variant={statusVariant(last.status, last.evaluation_status)}>{statusLabel(last.status, last.evaluation_status)}</Badge>
                         </TableCell>
 
                         <TableCell className="align-top">
@@ -458,7 +463,7 @@ export default function SubmissionsPage() {
                                     Talaba: <span className="font-medium text-foreground">{first.student_full_name || `#${first.student_id}`}</span>
                                   </div>
                                   <div className="mt-1 text-muted-foreground">
-                                    Oxirgi status: <span className="font-medium text-foreground">{statusLabel(last.status)}</span>
+                                    Oxirgi status: <span className="font-medium text-foreground">{statusLabel(last.status, last.evaluation_status)}</span>
                                     {" • "}Eng yaxshi ball: <span className="font-medium text-foreground">{scoreText(bestScore)}/100</span>
                                   </div>
                                 </div>

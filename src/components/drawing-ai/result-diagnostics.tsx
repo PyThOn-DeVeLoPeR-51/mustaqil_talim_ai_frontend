@@ -85,18 +85,38 @@ function scoreText(score?: number | null) {
   return typeof score === "number" ? `${Math.round(score * 100) / 100}/100` : "—/100";
 }
 
-function statusLabel(status?: string) {
-  if (status === "evaluated") return "Baholandi";
-  if (status === "failed") return "Xatolik";
-  if (status === "pending") return "Kutilmoqda";
+function statusLabel(status?: string, evaluationStatus?: string | null) {
+  if (evaluationStatus === "queued") return "Navbatda";
+  if (evaluationStatus === "evaluating") return "AI tekshirmoqda";
+  if (evaluationStatus === "evaluated" || status === "evaluated") return "Baholandi";
+  if (evaluationStatus === "failed" || status === "failed") return "Xatolik";
+  if (status === "pending") return "Navbatda";
   return "—";
 }
 
-function statusVariant(status?: string): "default" | "secondary" | "destructive" | "outline" {
-  if (status === "evaluated") return "default";
-  if (status === "failed") return "destructive";
-  if (status === "pending") return "secondary";
+function statusVariant(
+  status?: string,
+  evaluationStatus?: string | null
+): "default" | "secondary" | "destructive" | "outline" {
+  if (evaluationStatus === "evaluated" || status === "evaluated") return "default";
+  if (evaluationStatus === "failed" || status === "failed") return "destructive";
+  if (
+    evaluationStatus === "queued" ||
+    evaluationStatus === "evaluating" ||
+    status === "pending"
+  ) {
+    return "secondary";
+  }
   return "outline";
+}
+
+function isEvaluationActive(result: ResultRead | null) {
+  if (!result) return false;
+  return (
+    result.evaluation_status === "queued" ||
+    result.evaluation_status === "evaluating" ||
+    (result.status === "pending" && !result.evaluation_status)
+  );
 }
 
 function modeLabel(mode?: string) {
@@ -503,11 +523,41 @@ export function DrawingAiResultDiagnostics({
   const referenceProjections = getReferenceProjections(result);
   const elapsedMs = getElapsedMs(result);
 
+  if (isEvaluationActive(result)) {
+    const studentPreview = previewItems.find((item) => item.key === "student");
+    const progress = result.evaluation_progress_percent ?? 0;
+
+    return (
+      <div className="space-y-4">
+        <div className="rounded-xl border bg-muted/20 p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="outline">{modeLabel(result.mode)}</Badge>
+            <Badge variant="secondary">
+              {statusLabel(result.status, result.evaluation_status)}
+            </Badge>
+            <Badge variant="outline">Urinish: {result.attempt_number}/2</Badge>
+          </div>
+          <div className="mt-3 text-sm font-medium">
+            {result.evaluation_status === "evaluating"
+              ? "AI chizmangizni tekshirmoqda."
+              : "Chizmangiz AI baholash navbatiga qo‘yildi."}
+          </div>
+          <div className="mt-1 text-xs text-muted-foreground">
+            Natija tayyor bo‘lgach sahifa avtomatik yangilanadi.
+            {progress > 0 ? ` Jarayon: ${progress}%` : ""}
+          </div>
+        </div>
+
+        {studentPreview ? <PreviewBox item={studentPreview} /> : null}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2">
         <Badge variant="outline">{modeLabel(result.mode)}</Badge>
-        <Badge variant={statusVariant(result.status)}>{statusLabel(result.status)}</Badge>
+        <Badge variant={statusVariant(result.status, result.evaluation_status)}>{statusLabel(result.status, result.evaluation_status)}</Badge>
         <Badge variant="secondary">Submission #{result.id}</Badge>
         <Badge variant="outline">Urinish: {result.attempt_number}/2</Badge>
         <Badge variant="outline">Ball: {scoreText(result.total_score)}</Badge>

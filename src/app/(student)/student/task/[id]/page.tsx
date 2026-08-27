@@ -23,11 +23,22 @@ function modeLabel(mode?: string) {
   return mode === "etalon" ? "Etalon" : "Ixtiyoriy";
 }
 
-function statusLabel(status?: string) {
-  if (status === "evaluated") return "Baholandi";
-  if (status === "failed") return "Xatolik";
-  if (status === "pending") return "Kutilmoqda";
+function statusLabel(status?: string, evaluationStatus?: string | null) {
+  if (evaluationStatus === "queued") return "Navbatda";
+  if (evaluationStatus === "evaluating") return "AI tekshirmoqda";
+  if (evaluationStatus === "evaluated" || status === "evaluated") return "Baholandi";
+  if (evaluationStatus === "failed" || status === "failed") return "Xatolik";
+  if (status === "pending") return "Navbatda";
   return "—";
+}
+
+function isEvaluationActive(result?: ResultRead | null) {
+  if (!result) return false;
+  return (
+    result.evaluation_status === "queued" ||
+    result.evaluation_status === "evaluating" ||
+    (result.status === "pending" && !result.evaluation_status)
+  );
 }
 
 function scoreText(score?: number | null) {
@@ -59,10 +70,19 @@ function bestScore(results: ResultRead[]) {
   return Math.max(...scores);
 }
 
-function statusVariant(status?: string): "default" | "secondary" | "destructive" | "outline" {
-  if (status === "evaluated") return "default";
-  if (status === "failed") return "destructive";
-  if (status === "pending") return "secondary";
+function statusVariant(
+  status?: string,
+  evaluationStatus?: string | null
+): "default" | "secondary" | "destructive" | "outline" {
+  if (evaluationStatus === "evaluated" || status === "evaluated") return "default";
+  if (evaluationStatus === "failed" || status === "failed") return "destructive";
+  if (
+    evaluationStatus === "queued" ||
+    evaluationStatus === "evaluating" ||
+    status === "pending"
+  ) {
+    return "secondary";
+  }
   return "outline";
 }
 
@@ -168,6 +188,11 @@ export default function StudentTaskDetailPage() {
     [results]
   );
 
+  const hasActiveEvaluation = useMemo(
+    () => sortedResults.some((result) => isEvaluationActive(result)),
+    [sortedResults]
+  );
+
   const nextAttempt: 1 | 2 | null = useMemo(() => {
     const used = new Set(sortedResults.map((result) => result.attempt_number));
     if (!used.has(1)) return 1;
@@ -217,6 +242,39 @@ export default function StudentTaskDetailPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [taskId]);
 
+  useEffect(() => {
+    if (!hasActiveEvaluation) return;
+
+    let cancelled = false;
+
+    async function pollEvaluation() {
+      try {
+        const rows: ResultRead[] = await getStudentTaskResults(taskId);
+        if (cancelled) return;
+
+        setResults(rows);
+
+        const stillActive = rows.some((row) => isEvaluationActive(row));
+        if (!stillActive) {
+          const refreshedTask = await getStudentTaskById(taskId);
+          if (!cancelled) {
+            setTask(refreshedTask);
+          }
+        }
+      } catch (error) {
+        // Pollingdagi vaqtinchalik network xatosi submissionni buzmaydi.
+        console.error("Drawing AI polling error", error);
+      }
+    }
+
+    const timer = window.setInterval(pollEvaluation, 10_000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [hasActiveEvaluation, taskId]);
+
   async function doUpload() {
     if (!selectedFile || !nextAttempt) return;
 
@@ -227,7 +285,9 @@ export default function StudentTaskDetailPage() {
         drawing_file: selectedFile,
       });
 
-      toast.success(`Chizma yuklandi. ${result.attempt_number}-urinish baholandi.`);
+      toast.success(
+        `Chizma qabul qilindi. ${result.attempt_number}-urinish AI baholash navbatiga qo‘yildi.`
+      );
       setSelectedFile(null);
       setActiveAttempt(result.attempt_number);
       await reload();
@@ -295,7 +355,7 @@ export default function StudentTaskDetailPage() {
           <CardContent className="pt-5">
             <div className="text-xs text-muted-foreground">Oxirgi status</div>
             <div className="mt-2">
-              <Badge variant={statusVariant(lastResult?.status)}>{statusLabel(lastResult?.status)}</Badge>
+              <Badge variant={statusVariant(lastResult?.status, lastResult?.evaluation_status)}>{statusLabel(lastResult?.status, lastResult?.evaluation_status)}</Badge>
             </div>
           </CardContent>
         </Card>
@@ -329,7 +389,12 @@ export default function StudentTaskDetailPage() {
           <CardTitle className="text-base">Chizma yuklash</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          {nextAttempt ? (
+          {hasActiveEvaluation ? (
+            <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">
+              Avvalgi chizma qabul qilindi va AI baholash navbatida. Natija tayyor bo‘lgach
+              sahifa avtomatik yangilanadi. Shu vaqt ichida keyingi urinishni yuborish bloklangan.
+            </div>
+          ) : nextAttempt ? (
             <>
               <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">
                 Sizda <span className="font-semibold text-foreground">{nextAttempt}-urinish</span> mavjud.
@@ -353,7 +418,7 @@ export default function StudentTaskDetailPage() {
 
               <div className="flex flex-wrap gap-2">
                 <Button onClick={doUpload} disabled={!selectedFile || uploading}>
-                  {uploading ? "AI baholayapti..." : "Yuklash va baholatish"}
+                  {uploading ? "Yuklanmoqda..." : "Yuklash va AI navbatiga qo‘yish"}
                 </Button>
                 <Button variant="outline" onClick={() => setSelectedFile(null)} disabled={uploading}>
                   Bekor
@@ -407,8 +472,8 @@ export default function StudentTaskDetailPage() {
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="flex flex-wrap gap-2">
-              <Badge variant={statusVariant(activeResult?.status)}>
-                Status: {statusLabel(activeResult?.status)}
+              <Badge variant={statusVariant(activeResult?.status, activeResult?.evaluation_status)}>
+                Status: {statusLabel(activeResult?.status, activeResult?.evaluation_status)}
               </Badge>
               <Badge variant="secondary">Ball: {scoreText(activeResult?.total_score)}</Badge>
               <Badge variant="outline">Sana: {formatDate(activeResult?.created_at)}</Badge>
@@ -425,7 +490,7 @@ export default function StudentTaskDetailPage() {
                   <div key={result.id} className="rounded-xl border p-4">
                     <div className="flex items-center justify-between gap-2">
                       <div className="font-semibold">{result.attempt_number}-urinish</div>
-                      <Badge variant={statusVariant(result.status)}>{statusLabel(result.status)}</Badge>
+                      <Badge variant={statusVariant(result.status, result.evaluation_status)}>{statusLabel(result.status, result.evaluation_status)}</Badge>
                     </div>
                     <div className="mt-3 text-3xl font-bold">{scoreText(result.total_score)}</div>
                     <div className="mt-2 text-xs text-muted-foreground">{formatDate(result.created_at)}</div>
