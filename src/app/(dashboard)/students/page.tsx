@@ -1,6 +1,8 @@
 "use client";
+import { useI18n, translateCurrentLocale } from "@/i18n/provider";
+import { useLatestRequest } from "@/lib/use-latest-request";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   Award,
@@ -230,15 +232,16 @@ function SummaryCard({
   hint: string;
   icon: React.ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <Card className="shadow-sm">
       <CardContent className="flex items-center justify-between gap-4 p-4">
         <div>
-          <p className="text-xs text-muted-foreground">{title}</p>
+          <p className="text-xs text-muted-foreground">{t(title)}</p>
           <div className="mt-1 text-2xl font-semibold tracking-tight">
             {value}
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t(hint)}</p>
         </div>
         <div className="rounded-2xl border bg-muted/30 p-3 text-muted-foreground">
           {icon}
@@ -249,8 +252,9 @@ function SummaryCard({
 }
 
 function ScoreBadge({ score }: { score?: number | null }) {
+  const { t } = useI18n();
   if (typeof score !== "number")
-    return <Badge variant="secondary">Baholanmagan</Badge>;
+    return <Badge variant="secondary">{t("Baholanmagan")}</Badge>;
   if (score >= 86) return <Badge>{Math.round(score)}/100</Badge>;
   if (score >= 60)
     return <Badge variant="secondary">{Math.round(score)}/100</Badge>;
@@ -258,13 +262,14 @@ function ScoreBadge({ score }: { score?: number | null }) {
 }
 
 export default function StudentsPage() {
+  const { t } = useI18n();
   const [students, setStudents] = useState<Student[]>([]);
   const [tasks, setTasks] = useState<TaskRead[]>([]);
   const [results, setResults] = useState<ResultRead[]>([]);
 
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<StudentFilter>("all");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -297,29 +302,37 @@ export default function StudentsPage() {
     is_active: true,
   });
 
-  async function loadAll() {
-    try {
-      setLoading(true);
-      const [studentsData, tasksData, resultsData] = await Promise.all([
-        getStudents(),
-        getTeacherTasks(),
-        getTeacherResults(),
-      ]);
+  const beginRequest = useLatestRequest();
+  const fetchStudents = useCallback(() => {
+    const isCurrent = beginRequest();
+    return Promise.all([
+      getStudents(),
+      getTeacherTasks(),
+      getTeacherResults(),
+    ]).then(([studentsData, tasksData, resultsData]) => {
+      if (!isCurrent()) return;
 
       setStudents(studentsData);
       setTasks(tasksData);
       setResults(resultsData);
-    } catch (error) {
+    }).catch((error) => {
+      if (!isCurrent()) return;
       console.error(error);
-      toast.error("Talabalar ma’lumotlarini olishda xatolik yuz berdi.");
-    } finally {
-      setLoading(false);
-    }
+      toast.error(translateCurrentLocale("Talabalar ma’lumotlarini olishda xatolik yuz berdi."));
+    }).finally(() => {
+      if (isCurrent()) setLoading(false);
+    });
+  }, [beginRequest]);
+
+  // A user-initiated refresh may update loading state before the network call.
+  async function loadAll() {
+    setLoading(true);
+    await fetchStudents();
   }
 
   useEffect(() => {
-    loadAll();
-  }, []);
+    void fetchStudents();
+  }, [fetchStudents]);
 
   const statsByStudent = useMemo(() => {
     const map = new Map<number, StudentStats>();
@@ -415,11 +428,11 @@ export default function StudentsPage() {
       });
       setCreateOpen(false);
       toast.success(
-        "Talaba qo‘shildi. Login/parolni nusxalab talabaga bering.",
+        t("Talaba qo‘shildi. Login/parolni nusxalab talabaga bering."),
       );
     } catch (error) {
       console.error(error);
-      toast.error("Talaba qo‘shishda xatolik yuz berdi.");
+      toast.error(t("Talaba qo‘shishda xatolik yuz berdi."));
     } finally {
       setCreating(false);
     }
@@ -468,10 +481,10 @@ export default function StudentsPage() {
       );
       setEditOpen(false);
       setEditingStudent(null);
-      toast.success("Talaba ma’lumotlari yangilandi.");
+      toast.success(t("Talaba ma’lumotlari yangilandi."));
     } catch (error) {
       console.error(error);
-      toast.error("Talabani yangilashda xatolik yuz berdi.");
+      toast.error(t("Talabani yangilashda xatolik yuz berdi."));
     } finally {
       setSaving(false);
     }
@@ -486,11 +499,11 @@ export default function StudentsPage() {
         prev.map((item) => (item.id === updated.id ? updated : item)),
       );
       toast.success(
-        updated.is_active ? "Talaba faollashtirildi." : "Talaba bloklandi.",
+        t(updated.is_active ? "Talaba faollashtirildi." : "Talaba bloklandi."),
       );
     } catch (error) {
       console.error(error);
-      toast.error("Holatni o‘zgartirishda xatolik yuz berdi.");
+      toast.error(t("Holatni o‘zgartirishda xatolik yuz berdi."));
     }
   }
 
@@ -498,19 +511,19 @@ export default function StudentsPage() {
     try {
       await deleteStudentApi(id);
       setStudents((prev) => prev.filter((student) => student.id !== id));
-      toast.success("Talaba o‘chirildi.");
+      toast.success(t("Talaba o‘chirildi."));
     } catch (error) {
       console.error(error);
-      toast.error("Talabani o‘chirishda xatolik yuz berdi.");
+      toast.error(t("Talabani o‘chirishda xatolik yuz berdi."));
     }
   }
 
   async function copy(text: string) {
     try {
       await navigator.clipboard.writeText(text);
-      toast.success("Nusxalandi.");
+      toast.success(t("Nusxalandi."));
     } catch {
-      toast.error("Nusxalashda xatolik yuz berdi.");
+      toast.error(t("Nusxalashda xatolik yuz berdi."));
     }
   }
 
@@ -529,86 +542,84 @@ export default function StudentsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Talabalar"
-        subtitle="Talabalarni backend bazasiga biriktiring, login/parol bering va ularning progressini kuzating."
+        title={t("Talabalar")}
+        subtitle={t("Talabalarni backend bazasiga biriktiring, login/parol bering va ularning progressini kuzating.")}
         right={
           <div className="flex gap-2">
             <Button variant="outline" onClick={loadAll} disabled={loading}>
               <RefreshCw
                 className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`}
-              />
-              Yangilash
+              />{t("Yangilash")}
             </Button>
             <Dialog open={createOpen} onOpenChange={setCreateOpen}>
               <DialogTrigger asChild>
                 <Button>
-                  <UserPlus className="mr-2 h-4 w-4" />
-                  Talaba +
+                  <UserPlus className="mr-2 h-4 w-4" />{t("Talaba +")}
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
-                  <DialogTitle>Yangi talaba qo‘shish</DialogTitle>
+                  <DialogTitle>{t("Yangi talaba qo‘shish")}</DialogTitle>
                 </DialogHeader>
 
                 <div className="grid gap-4 py-2">
                   <div className="grid gap-2">
-                    <Label>F.I.O</Label>
+                    <Label>{t("F.I.O")}</Label>
                     <Input
                       value={form.full_name}
                       onChange={(event) =>
                         setForm({ ...form, full_name: event.target.value })
                       }
-                      placeholder="Familiya Ism Otasining ismi"
+                      placeholder={t("Familiya Ism Otasining ismi")}
                     />
                   </div>
 
                   <div className="grid gap-2">
-                    <Label>OTM</Label>
+                    <Label>{t("OTM")}</Label>
                     <Input
                       value={form.university}
                       onChange={(event) =>
                         setForm({ ...form, university: event.target.value })
                       }
-                      placeholder="Masalan: Namangan davlat texnika universiteti"
+                      placeholder={t("Masalan: Namangan davlat texnika universiteti")}
                     />
                   </div>
 
                   <div className="grid gap-2">
-                    <Label>Yo‘nalishi</Label>
+                    <Label>{t("Yo‘nalishi")}</Label>
                     <Input
                       value={form.direction}
                       onChange={(event) =>
                         setForm({ ...form, direction: event.target.value })
                       }
-                      placeholder="Masalan: Muhandislik grafikasi"
+                      placeholder={t("Masalan: Muhandislik grafikasi")}
                     />
                   </div>
 
                   <div className="grid gap-2">
-                    <Label>Bosqich</Label>
+                    <Label>{t("Bosqich")}</Label>
                     <Input
                       value={form.stage}
                       onChange={(event) =>
                         setForm({ ...form, stage: event.target.value })
                       }
-                      placeholder="1-bosqich / 2-bosqich"
+                      placeholder={t("1-bosqich / 2-bosqich")}
                     />
                   </div>
 
                   <div className="grid gap-2 md:grid-cols-2">
                     <div className="grid gap-2">
-                      <Label>Guruh</Label>
+                      <Label>{t("Guruh")}</Label>
                       <Input
                         value={form.group_name}
                         onChange={(event) =>
                           setForm({ ...form, group_name: event.target.value })
                         }
-                        placeholder="Masalan: MG-101"
+                        placeholder={t("Masalan: MG-101")}
                       />
                     </div>
                     <div className="grid gap-2">
-                      <Label>Qabul yili</Label>
+                      <Label>{t("Qabul yili")}</Label>
                       <Input
                         type="number"
                         min={2000}
@@ -623,7 +634,7 @@ export default function StudentsPage() {
                   </div>
 
                   <div className="grid gap-2">
-                    <Label>Tajriba-sinov turi</Label>
+                    <Label>{t("Tajriba-sinov turi")}</Label>
                     <select
                       className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
                       value={form.experiment_group}
@@ -635,16 +646,13 @@ export default function StudentsPage() {
                         })
                       }
                     >
-                      <option value="">Turini tanlang</option>
-                      <option value="experimental">Tajriba guruhi</option>
-                      <option value="control">Nazorat guruhi</option>
+                      <option value="">{t("Turini tanlang")}</option>
+                      <option value="experimental">{t("Tajriba guruhi")}</option>
+                      <option value="control">{t("Nazorat guruhi")}</option>
                     </select>
-                    <p className="text-xs text-muted-foreground">
-                      Tajriba guruhi AI Mentor’dan foydalanadi; nazorat guruhida AI Mentor yopiq bo‘ladi.
+                    <p className="text-xs text-muted-foreground">{t("Tajriba guruhi AI Mentor’dan foydalanadi; nazorat guruhida AI Mentor yopiq bo‘ladi.")}
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      Analytics guruh va tajriba turi bo‘yicha to‘g‘ri ishlashi
-                      uchun ushbu maydonlar to‘ldiriladi.
+                    <p className="text-xs text-muted-foreground">{t("Analytics guruh va tajriba turi bo‘yicha to‘g‘ri ishlashi uchun ushbu maydonlar to‘ldiriladi.")}
                     </p>
                   </div>
                 </div>
@@ -653,16 +661,15 @@ export default function StudentsPage() {
                   <Button
                     variant="outline"
                     onClick={() => setCreateOpen(false)}
-                  >
-                    Bekor qilish
+                  >{t("Bekor qilish")}
                   </Button>
                   <Button
                     onClick={addStudent}
                     disabled={!canCreate || creating}
                   >
                     {creating
-                      ? "Saqlanmoqda..."
-                      : "Saqlash va login/parol berish"}
+                      ? t("Saqlanmoqda...")
+                      : t("Saqlash va login/parol berish")}
                   </Button>
                 </DialogFooter>
               </DialogContent>
@@ -676,11 +683,9 @@ export default function StudentsPage() {
           <CardContent className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
             <div>
               <div className="flex items-center gap-2 font-semibold text-emerald-900">
-                <UserCheck className="h-4 w-4" />
-                Yangi talaba yaratildi: {createdCredentials.student.full_name}
+                <UserCheck className="h-4 w-4" />{t("Yangi talaba yaratildi:")} {" "} {createdCredentials.student.full_name}
               </div>
-              <p className="mt-1 text-sm text-emerald-800">
-                Parol faqat shu oynada ko‘rinadi. Nusxalab talabaga bering.
+              <p className="mt-1 text-sm text-emerald-800">{t("Parol faqat shu oynada ko‘rinadi. Nusxalab talabaga bering.")}
               </p>
             </div>
             <div className="flex flex-col gap-2 text-sm md:flex-row">
@@ -688,15 +693,13 @@ export default function StudentsPage() {
                 variant="outline"
                 onClick={() => copy(createdCredentials.login)}
               >
-                <ClipboardCopy className="mr-2 h-4 w-4" />
-                Login: {createdCredentials.login}
+                <ClipboardCopy className="mr-2 h-4 w-4" />{t("Login:")} {" "} {createdCredentials.login}
               </Button>
               <Button
                 variant="outline"
                 onClick={() => copy(createdCredentials.temporary_password)}
               >
-                <ClipboardCopy className="mr-2 h-4 w-4" />
-                Parol: {createdCredentials.temporary_password}
+                <ClipboardCopy className="mr-2 h-4 w-4" />{t("Parol:")} {" "} {createdCredentials.temporary_password}
               </Button>
             </div>
           </CardContent>
@@ -705,33 +708,33 @@ export default function StudentsPage() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
-          title="Jami talabalar"
+          title={t("Jami talabalar")}
           value={totalStats.students}
-          hint={`${totalStats.active} faol, ${totalStats.inactive} bloklangan`}
+          hint={t("{0} faol, {1} bloklangan", totalStats.active, totalStats.inactive)}
           icon={<Users className="h-5 w-5" />}
         />
         <SummaryCard
-          title="Topshiriq yuborganlar"
+          title={t("Topshiriq yuborganlar")}
           value={totalStats.submitted}
-          hint="Kamida bitta urinish yuborgan talabalar"
+          hint={t("Kamida bitta urinish yuborgan talabalar")}
           icon={<FileText className="h-5 w-5" />}
         />
         <SummaryCard
-          title="O‘rtacha ball"
+          title={t("O‘rtacha ball")}
           value={
             totalStats.avgScore !== null ? `${totalStats.avgScore}/100` : "—"
           }
-          hint="Talabalar o‘rtacha natijasi"
+          hint={t("Talabalar o‘rtacha natijasi")}
           icon={<Award className="h-5 w-5" />}
         />
         <SummaryCard
-          title="Faol holat"
+          title={t("Faol holat")}
           value={
             totalStats.students
               ? `${Math.round((totalStats.active / totalStats.students) * 100)}%`
               : "0%"
           }
-          hint="Login qilishga ruxsat berilganlar ulushi"
+          hint={t("Login qilishga ruxsat berilganlar ulushi")}
           icon={<CheckCircle2 className="h-5 w-5" />}
         />
       </div>
@@ -744,7 +747,7 @@ export default function StudentsPage() {
               <Input
                 value={q}
                 onChange={(event) => setQ(event.target.value)}
-                placeholder="FIO, login, OTM, yo‘nalish yoki ID bo‘yicha qidirish..."
+                placeholder={t("FIO, login, OTM, yo‘nalish yoki ID bo‘yicha qidirish...")}
                 className="pl-9"
               />
             </div>
@@ -763,7 +766,7 @@ export default function StudentsPage() {
                   variant={filter === key ? "default" : "outline"}
                   onClick={() => setFilter(key as StudentFilter)}
                 >
-                  {label}
+                  {t(label)}
                 </Button>
               ))}
             </div>
@@ -774,12 +777,12 @@ export default function StudentsPage() {
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Talabani tahrirlash</DialogTitle>
+            <DialogTitle>{t("Talabani tahrirlash")}</DialogTitle>
           </DialogHeader>
 
           <div className="grid gap-4 py-2">
             <div className="grid gap-2">
-              <Label>F.I.O</Label>
+              <Label>{t("F.I.O")}</Label>
               <Input
                 value={editForm.full_name}
                 onChange={(event) =>
@@ -788,7 +791,7 @@ export default function StudentsPage() {
               />
             </div>
             <div className="grid gap-2">
-              <Label>OTM</Label>
+              <Label>{t("OTM")}</Label>
               <Input
                 value={editForm.university}
                 onChange={(event) =>
@@ -797,7 +800,7 @@ export default function StudentsPage() {
               />
             </div>
             <div className="grid gap-2">
-              <Label>Yo‘nalishi</Label>
+              <Label>{t("Yo‘nalishi")}</Label>
               <Input
                 value={editForm.direction}
                 onChange={(event) =>
@@ -806,7 +809,7 @@ export default function StudentsPage() {
               />
             </div>
             <div className="grid gap-2">
-              <Label>Bosqich</Label>
+              <Label>{t("Bosqich")}</Label>
               <Input
                 value={editForm.stage}
                 onChange={(event) =>
@@ -816,17 +819,17 @@ export default function StudentsPage() {
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="grid gap-2">
-                <Label>Guruh</Label>
+                <Label>{t("Guruh")}</Label>
                 <Input
                   value={editForm.group_name}
                   onChange={(event) =>
                     setEditForm({ ...editForm, group_name: event.target.value })
                   }
-                  placeholder="Masalan: MG-101"
+                  placeholder={t("Masalan: MG-101")}
                 />
               </div>
               <div className="grid gap-2">
-                <Label>Qabul yili</Label>
+                <Label>{t("Qabul yili")}</Label>
                 <Input
                   type="number"
                   min={2000}
@@ -842,7 +845,7 @@ export default function StudentsPage() {
               </div>
             </div>
             <div className="grid gap-2">
-              <Label>Tajriba-sinov turi</Label>
+              <Label>{t("Tajriba-sinov turi")}</Label>
               <select
                 className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
                 value={editForm.experiment_group}
@@ -854,12 +857,11 @@ export default function StudentsPage() {
                   })
                 }
               >
-                <option value="">Belgilanmagan (AI Mentor yopiq)</option>
-                <option value="experimental">Tajriba guruhi</option>
-                <option value="control">Nazorat guruhi</option>
+                <option value="">{t("Belgilanmagan (AI Mentor yopiq)")}</option>
+                <option value="experimental">{t("Tajriba guruhi")}</option>
+                <option value="control">{t("Nazorat guruhi")}</option>
               </select>
-              <p className="text-xs text-muted-foreground">
-                AI Mentor faqat “Tajriba guruhi” tanlanganda ochiladi. Nazorat yoki belgilanmagan holatda yopiq.
+              <p className="text-xs text-muted-foreground">{t("AI Mentor faqat “Tajriba guruhi” tanlanganda ochiladi. Nazorat yoki belgilanmagan holatda yopiq.")}
               </p>
             </div>
             <label className="flex items-center gap-2 rounded-lg border p-3 text-sm">
@@ -869,17 +871,15 @@ export default function StudentsPage() {
                 onChange={(event) =>
                   setEditForm({ ...editForm, is_active: event.target.checked })
                 }
-              />
-              Talaba faol bo‘lsin
+              />{t("Talaba faol bo‘lsin")}
             </label>
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setEditOpen(false)}>
-              Bekor
+            <Button variant="outline" onClick={() => setEditOpen(false)}>{t("Bekor")}
             </Button>
             <Button onClick={saveEdit} disabled={saving}>
-              {saving ? "Saqlanmoqda..." : "Saqlash"}
+              {saving ? t("Saqlanmoqda...") : t("Saqlash")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -889,7 +889,7 @@ export default function StudentsPage() {
         <DialogContent className="max-h-[88vh] max-w-5xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              {selectedStudent?.full_name || "Talaba tafsilotlari"}
+              {selectedStudent?.full_name || t("Talaba tafsilotlari")}
             </DialogTitle>
           </DialogHeader>
 
@@ -897,44 +897,43 @@ export default function StudentsPage() {
             <div className="space-y-5">
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                 <SummaryCard
-                  title="Biriktirilgan"
+                  title={t("Biriktirilgan")}
                   value={selectedStats?.assignedTasks || 0}
-                  hint="Topshiriqlar soni"
+                  hint={t("Topshiriqlar soni")}
                   icon={<FileText className="h-5 w-5" />}
                 />
                 <SummaryCard
-                  title="Urinishlar"
+                  title={t("Urinishlar")}
                   value={selectedStats?.attempts || 0}
-                  hint={`${selectedStats?.completedTasks || 0} task baholangan`}
+                  hint={t("{0} task baholangan", selectedStats?.completedTasks || 0)}
                   icon={<ClipboardCopy className="h-5 w-5" />}
                 />
                 <SummaryCard
-                  title="Eng yaxshi ball"
+                  title={t("Eng yaxshi ball")}
                   value={
                     selectedStats?.bestScore !== null
                       ? `${selectedStats?.bestScore}/100`
                       : "—"
                   }
-                  hint="AI baholagan eng yuqori natija"
+                  hint={t("AI baholagan eng yuqori natija")}
                   icon={<Award className="h-5 w-5" />}
                 />
                 <SummaryCard
-                  title="Progress"
+                  title={t("Progress")}
                   value={`${selectedStats?.progress || 0}%`}
-                  hint="Yuborilgan tasklar ulushi"
+                  hint={t("Yuborilgan tasklar ulushi")}
                   icon={<CheckCircle2 className="h-5 w-5" />}
                 />
               </div>
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base">
-                    Login ma’lumotlari
+                  <CardTitle className="text-base">{t("Login ma’lumotlari")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="grid gap-3 md:grid-cols-2">
                   <div className="rounded-xl border p-3">
-                    <p className="text-xs text-muted-foreground">Login</p>
+                    <p className="text-xs text-muted-foreground">{t("Login")}</p>
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <span className="font-mono text-sm">
                         {selectedStudent.login}
@@ -943,20 +942,19 @@ export default function StudentsPage() {
                         size="sm"
                         variant="outline"
                         onClick={() => copy(selectedStudent.login)}
-                      >
-                        Copy
+                      >{t("Copy")}
                       </Button>
                     </div>
                   </div>
                   <div className="rounded-xl border p-3">
-                    <p className="text-xs text-muted-foreground">Holat</p>
+                    <p className="text-xs text-muted-foreground">{t("Holat")}</p>
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <Badge
                         variant={
                           selectedStudent.is_active ? "outline" : "destructive"
                         }
                       >
-                        {selectedStudent.is_active ? "Faol" : "Bloklangan"}
+                        {selectedStudent.is_active ? t("Faol") : t("Bloklangan")}
                       </Badge>
                       <Button
                         size="sm"
@@ -964,8 +962,8 @@ export default function StudentsPage() {
                         onClick={() => toggleActive(selectedStudent)}
                       >
                         {selectedStudent.is_active
-                          ? "Bloklash"
-                          : "Faollashtirish"}
+                          ? t("Bloklash")
+                          : t("Faollashtirish")}
                       </Button>
                     </div>
                   </div>
@@ -974,8 +972,7 @@ export default function StudentsPage() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base">
-                    Biriktirilgan topshiriqlar
+                  <CardTitle className="text-base">{t("Biriktirilgan topshiriqlar")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -1009,19 +1006,17 @@ export default function StudentsPage() {
                                     : "secondary"
                                 }
                               >
-                                {modeLabel(task.mode)}
+                                {t(modeLabel(task.mode))}
                               </Badge>
                               <Badge
                                 variant={
                                   task.is_active ? "outline" : "destructive"
                                 }
                               >
-                                {task.is_active ? "Faol" : "Nofaol"}
+                                {task.is_active ? t("Faol") : t("Nofaol")}
                               </Badge>
                             </div>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                              Task #{task.id} • {rows.length}/2 urinish •
-                              Deadline: {formatDate(task.deadline)}
+                            <p className="mt-1 text-xs text-muted-foreground">{t("Task #")}{task.id} • {rows.length}{t("/2 urinish • Deadline:")} {" "} {formatDate(task.deadline)}
                             </p>
                           </div>
                           <ScoreBadge score={best} />
@@ -1038,8 +1033,7 @@ export default function StudentsPage() {
                   })}
 
                   {selectedAssignedTasks.length === 0 && (
-                    <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                      Bu talabaga hali topshiriq biriktirilmagan.
+                    <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{t("Bu talabaga hali topshiriq biriktirilmagan.")}
                     </div>
                   )}
                 </CardContent>
@@ -1047,7 +1041,7 @@ export default function StudentsPage() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base">Natijalar tarixi</CardTitle>
+                  <CardTitle className="text-base">{t("Natijalar tarixi")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {selectedTaskGroups.map((group) => (
@@ -1055,9 +1049,7 @@ export default function StudentsPage() {
                       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                         <div>
                           <p className="font-medium">{group.taskTitle}</p>
-                          <p className="text-xs text-muted-foreground">
-                            Task #{group.taskId} • {group.attempts}/2 urinish •
-                            Oxirgi: {formatDate(group.latest?.created_at)}
+                          <p className="text-xs text-muted-foreground">{t("Task #")}{group.taskId} • {group.attempts}{t("/2 urinish • Oxirgi:")} {" "} {formatDate(group.latest?.created_at)}
                           </p>
                         </div>
                         <ScoreBadge score={group.bestScore} />
@@ -1070,7 +1062,7 @@ export default function StudentsPage() {
                             className="rounded-lg bg-muted/30 p-3 text-sm"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span>{row.attempt_number}-urinish</span>
+                              <span>{row.attempt_number}{t("-urinish")}</span>
                               <Badge
                                 variant={
                                   row.status === "failed"
@@ -1080,7 +1072,7 @@ export default function StudentsPage() {
                                       : "secondary"
                                 }
                               >
-                                {statusLabel(row.status)}
+                                {t(statusLabel(row.status))}
                               </Badge>
                             </div>
                             <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
@@ -1096,8 +1088,7 @@ export default function StudentsPage() {
                   ))}
 
                   {selectedTaskGroups.length === 0 && (
-                    <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                      Bu talaba hali chizma yubormagan.
+                    <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{t("Bu talaba hali chizma yubormagan.")}
                     </div>
                   )}
                 </CardContent>
@@ -1113,14 +1104,14 @@ export default function StudentsPage() {
             <Table className="min-w-[1180px]">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Talaba</TableHead>
-                  <TableHead>Login</TableHead>
-                  <TableHead>Yo‘nalish</TableHead>
-                  <TableHead>Topshiriqlar</TableHead>
-                  <TableHead>Progress</TableHead>
-                  <TableHead>Natija</TableHead>
-                  <TableHead>Oxirgi faollik</TableHead>
-                  <TableHead className="text-right">Amallar</TableHead>
+                  <TableHead>{t("Talaba")}</TableHead>
+                  <TableHead>{t("Login")}</TableHead>
+                  <TableHead>{t("Yo‘nalish")}</TableHead>
+                  <TableHead>{t("Topshiriqlar")}</TableHead>
+                  <TableHead>{t("Progress")}</TableHead>
+                  <TableHead>{t("Natija")}</TableHead>
+                  <TableHead>{t("Oxirgi faollik")}</TableHead>
+                  <TableHead className="text-right">{t("Amallar")}</TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -1141,7 +1132,7 @@ export default function StudentsPage() {
                             </div>
                             <div className="mt-1 text-xs text-muted-foreground">
                               ID #{student.id} •{" "}
-                              {student.university || "OTM kiritilmagan"}
+                              {student.university || t("OTM kiritilmagan")}
                             </div>
                             <div className="mt-2">
                               <Badge
@@ -1149,7 +1140,7 @@ export default function StudentsPage() {
                                   student.is_active ? "outline" : "destructive"
                                 }
                               >
-                                {student.is_active ? "Faol" : "Bloklangan"}
+                                {student.is_active ? t("Faol") : t("Bloklangan")}
                               </Badge>
                             </div>
                           </div>
@@ -1164,8 +1155,7 @@ export default function StudentsPage() {
                             size="sm"
                             variant="outline"
                             onClick={() => copy(student.login)}
-                          >
-                            Copy
+                          >{t("Copy")}
                           </Button>
                         </div>
                       </TableCell>
@@ -1174,15 +1164,15 @@ export default function StudentsPage() {
                           {student.direction || "—"}
                         </div>
                         <div className="mt-1 text-xs text-muted-foreground">
-                          {student.stage || "Bosqich kiritilmagan"}
+                          {student.stage || t("Bosqich kiritilmagan")}
                           {student.group_name ? ` • ${student.group_name}` : ""}
                         </div>
                         <div className="mt-1 text-xs text-muted-foreground">
                           {student.experiment_group === "experimental"
-                            ? "Tajriba guruhi"
+                            ? t("Tajriba guruhi")
                             : student.experiment_group === "control"
-                              ? "Nazorat guruhi"
-                              : "Tajriba turi belgilanmagan"}
+                              ? t("Nazorat guruhi")
+                              : t("Tajriba turi belgilanmagan")}
                           {student.cohort_year
                             ? ` • ${student.cohort_year}`
                             : ""}
@@ -1190,12 +1180,10 @@ export default function StudentsPage() {
                       </TableCell>
                       <TableCell>
                         <div className="text-sm font-medium">
-                          {stats?.submittedTasks || 0}/
-                          {stats?.assignedTasks || 0} task
+                          {t("{0}/{1} topshiriq", stats?.submittedTasks || 0, stats?.assignedTasks || 0)}
                         </div>
                         <div className="mt-1 text-xs text-muted-foreground">
-                          {stats?.attempts || 0} urinish,{" "}
-                          {stats?.evaluated || 0} baholangan
+                          {t("Urinishlar: {0}, baholangan: {1}", stats?.attempts || 0, stats?.evaluated || 0)}
                         </div>
                       </TableCell>
                       <TableCell>
@@ -1203,7 +1191,7 @@ export default function StudentsPage() {
                           <div className="mb-1 flex items-center justify-between text-xs">
                             <span>{stats?.progress || 0}%</span>
                             <span className="text-muted-foreground">
-                              {stats?.completedTasks || 0} tugallangan
+                              {t("Tugallangan: {0}", stats?.completedTasks || 0)}
                             </span>
                           </div>
                           <Progress value={stats?.progress || 0} />
@@ -1212,8 +1200,7 @@ export default function StudentsPage() {
                       <TableCell>
                         <div className="flex flex-col gap-1">
                           <ScoreBadge score={stats?.bestScore} />
-                          <span className="text-xs text-muted-foreground">
-                            O‘rtacha: {scoreText(stats?.avgScore)}
+                          <span className="text-xs text-muted-foreground">{t("O‘rtacha:")} {" "} {scoreText(stats?.avgScore)}
                           </span>
                         </div>
                       </TableCell>
@@ -1224,7 +1211,7 @@ export default function StudentsPage() {
                         {(stats?.failed || 0) > 0 && (
                           <div className="mt-1 flex items-center gap-1 text-xs text-destructive">
                             <AlertCircle className="h-3 w-3" />
-                            {stats?.failed} xatolik
+                            {t("Xatolik: {0}", stats?.failed)}
                           </div>
                         )}
                       </TableCell>
@@ -1243,20 +1230,18 @@ export default function StudentsPage() {
                             <DropdownMenuItem
                               onClick={() => openDetail(student)}
                             >
-                              <Eye className="mr-2 h-4 w-4" />
-                              Batafsil
+                              <Eye className="mr-2 h-4 w-4" />{t("Batafsil")}
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => openEdit(student)}>
-                              <Pencil className="mr-2 h-4 w-4" />
-                              Tahrirlash
+                              <Pencil className="mr-2 h-4 w-4" />{t("Tahrirlash")}
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onClick={() => toggleActive(student)}
                             >
                               <Lock className="mr-2 h-4 w-4" />
                               {student.is_active
-                                ? "Bloklash"
-                                : "Faollashtirish"}
+                                ? t("Bloklash")
+                                : t("Faollashtirish")}
                             </DropdownMenuItem>
                             <Separator className="my-1" />
                             <AlertDialog>
@@ -1265,27 +1250,21 @@ export default function StudentsPage() {
                                   className="text-destructive"
                                   onSelect={(event) => event.preventDefault()}
                                 >
-                                  <Trash2 className="mr-2 h-4 w-4" />
-                                  O‘chirish
+                                  <Trash2 className="mr-2 h-4 w-4" />{t("O‘chirish")}
                                 </DropdownMenuItem>
                               </AlertDialogTrigger>
                               <AlertDialogContent>
                                 <AlertDialogHeader>
-                                  <AlertDialogTitle>
-                                    Talabani o‘chirmoqchimisiz?
+                                  <AlertDialogTitle>{t("Talabani o‘chirmoqchimisiz?")}
                                   </AlertDialogTitle>
-                                  <AlertDialogDescription>
-                                    Bu amal qaytarilmaydi. Talaba, uning task
-                                    biriktirishlari va natijalari backend
-                                    bazasidan o‘chiriladi.
+                                  <AlertDialogDescription>{t("Bu amal qaytarilmaydi. Talaba, uning task biriktirishlari va natijalari backend bazasidan o‘chiriladi.")}
                                   </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                  <AlertDialogCancel>Bekor</AlertDialogCancel>
+                                  <AlertDialogCancel>{t("Bekor")}</AlertDialogCancel>
                                   <AlertDialogAction
                                     onClick={() => removeStudent(student.id)}
-                                  >
-                                    Ha, o‘chirish
+                                  >{t("Ha, o‘chirish")}
                                   </AlertDialogAction>
                                 </AlertDialogFooter>
                               </AlertDialogContent>
@@ -1303,7 +1282,7 @@ export default function StudentsPage() {
                       colSpan={8}
                       className="py-10 text-center text-muted-foreground"
                     >
-                      {loading ? "Yuklanmoqda..." : "Talabalar topilmadi."}
+                      {loading ? t("Yuklanmoqda...") : t("Talabalar topilmadi.")}
                     </TableCell>
                   </TableRow>
                 )}

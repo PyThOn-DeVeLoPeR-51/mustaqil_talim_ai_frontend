@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/provider";
 
 import type { ReactNode } from "react";
 import { Download } from "lucide-react";
@@ -21,13 +22,14 @@ export function ChartCard({
   filename: string;
   children: ReactNode;
 }) {
+  const { t } = useI18n();
   async function download(format: ImageFormat) {
     try {
       await exportSvgChart(chartId, filename, format);
-      toast.success(`Diagramma ${format.toUpperCase()} formatda yuklandi.`);
+      toast.success(t("Diagramma {0} formatda yuklandi.", format.toUpperCase()));
     } catch (error) {
       console.error(error);
-      toast.error("Diagrammani yuklab olishda xatolik yuz berdi.");
+      toast.error(t("Diagrammani yuklab olishda xatolik yuz berdi."));
     }
   }
 
@@ -35,8 +37,8 @@ export function ChartCard({
     <Card className="overflow-hidden shadow-sm">
       <CardHeader className="gap-3 border-b bg-muted/20 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <CardTitle className="text-base">{title}</CardTitle>
-          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+          <CardTitle className="text-base">{t(title)}</CardTitle>
+          <p className="mt-1 text-sm text-muted-foreground">{t(description)}</p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <Button type="button" size="sm" variant="outline" onClick={() => download("png")}>

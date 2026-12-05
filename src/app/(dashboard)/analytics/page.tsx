@@ -1,10 +1,9 @@
 "use client";
+import { useI18n } from "@/i18n/provider";
 
 import {
-  useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -162,11 +161,12 @@ function MetricCard({
   icon: ReactNode;
   positive?: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <Card className="shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground">
-          {title}
+          {t(title)}
         </CardTitle>
         <div className="text-muted-foreground">{icon}</div>
       </CardHeader>
@@ -179,7 +179,7 @@ function MetricCard({
           {positive === false ? (
             <ArrowDownRight className="h-3.5 w-3.5 text-red-600" />
           ) : null}
-          {hint}
+          {t(hint)}
         </div>
       </CardContent>
     </Card>
@@ -187,6 +187,7 @@ function MetricCard({
 }
 
 export default function AnalyticsPage() {
+  const { t } = useI18n();
   const [group, setGroup] = useState("all");
   const [studentId, setStudentId] = useState("all");
   const [experimentType, setExperimentType] = useState<
@@ -200,10 +201,7 @@ export default function AnalyticsPage() {
 
   const [analytics, setAnalytics] = useState<TeacherAnalyticsRead | null>(null);
   const [baseline, setBaseline] = useState<TeacherAnalyticsRead | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const requestIdRef = useRef(0);
 
   const hasActiveFilters =
     group !== "all" ||
@@ -243,49 +241,41 @@ export default function AnalyticsPage() {
     weekNumber,
   ]);
 
-  const loadAnalytics = useCallback(async () => {
-    const requestId = requestIdRef.current + 1;
-    requestIdRef.current = requestId;
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      if (hasActiveFilters) {
-        const [filteredResponse, baselineResponse] = await Promise.all([
-          getTeacherAnalytics(requestParams),
-          getTeacherAnalytics(),
-        ]);
-
-        if (requestId !== requestIdRef.current) return;
-
-        setAnalytics(filteredResponse);
-        setBaseline(baselineResponse);
-      } else {
-        const response = await getTeacherAnalytics();
-
-        if (requestId !== requestIdRef.current) return;
-
-        setAnalytics(response);
-        setBaseline(response);
-      }
-    } catch (caughtError) {
-      if (requestId !== requestIdRef.current) return;
-
-      console.error(caughtError);
-      setError(
-        "Analytics ma’lumotlarini yuklab bo‘lmadi. Backend ishlayotganini va o‘qituvchi sessiyasini tekshiring.",
-      );
-    } finally {
-      if (requestId === requestIdRef.current) {
-        setLoading(false);
-      }
-    }
-  }, [hasActiveFilters, requestParams]);
+  // The request identity changes when filters change or Refresh is pressed.
+  const request = useMemo(() => ({ requestParams, hasActiveFilters, reloadKey }),
+    [requestParams, hasActiveFilters, reloadKey]);
+  const [settled, setSettled] = useState<{
+    request: typeof request;
+    error: string | null;
+  } | null>(null);
+  const loading = settled?.request !== request;
+  const error = loading ? null : settled?.error ?? null;
 
   useEffect(() => {
-    void loadAnalytics();
-  }, [loadAnalytics, reloadKey]);
+    let active = true;
+
+    const response = request.hasActiveFilters
+      ? Promise.all([
+          getTeacherAnalytics(request.requestParams),
+          getTeacherAnalytics(),
+        ])
+      : getTeacherAnalytics().then((data) => [data, data] as const);
+
+    void response.then(([filteredResponse, baselineResponse]) => {
+      if (!active) return;
+      setAnalytics(filteredResponse);
+      setBaseline(baselineResponse);
+      setSettled({ request, error: null });
+    }).catch((caughtError) => {
+      if (!active) return;
+      console.error(caughtError);
+      setSettled({
+        request,
+        error: "Analytics ma’lumotlarini yuklab bo‘lmadi. Backend ishlayotganini va o‘qituvchi sessiyasini tekshiring.",
+      });
+    });
+    return () => { active = false; };
+  }, [request]);
 
   const allStudentOptions = useMemo(
     () => baseline?.filters.students ?? analytics?.filters.students ?? [],
@@ -309,20 +299,20 @@ export default function AnalyticsPage() {
     if (studentId !== "all") {
       return (
         studentOptions.find((student) => student.id === Number(studentId))
-          ?.full_name ?? "Tanlangan talaba"
+          ?.full_name ?? t("Tanlangan talaba")
       );
     }
 
-    if (group !== "all") return `${group} guruhi`;
-    if (experimentType === "experimental") return "Tajriba guruhi";
-    if (experimentType === "control") return "Nazorat guruhi";
-    if (taskMode === "etalon") return "Etalon topshiriqlar";
-    if (taskMode === "optional") return "Ixtiyoriy topshiriqlar";
-    if (topic !== "all") return `${topic} mavzusi`;
-    if (assessmentStage !== "all") return `${stageLabel(assessmentStage)} bosqichi`;
-    if (academicPeriod !== "all") return `${academicPeriod} davri`;
+    if (group !== "all") return t("{0} guruhi", group);
+    if (experimentType === "experimental") return t("Tajriba guruhi");
+    if (experimentType === "control") return t("Nazorat guruhi");
+    if (taskMode === "etalon") return t("Etalon topshiriqlar");
+    if (taskMode === "optional") return t("Ixtiyoriy topshiriqlar");
+    if (topic !== "all") return t("{0} mavzusi", topic);
+    if (assessmentStage !== "all") return t("{0} bosqichi", t(stageLabel(assessmentStage)));
+    if (academicPeriod !== "all") return t("{0} davri", academicPeriod);
 
-    return "Barcha talabalar";
+    return t("Barcha talabalar");
   }, [
     academicPeriod,
     assessmentStage,
@@ -332,6 +322,7 @@ export default function AnalyticsPage() {
     studentOptions,
     taskMode,
     topic,
+    t,
   ]);
 
   function updateGroup(nextGroup: string) {
@@ -388,9 +379,8 @@ export default function AnalyticsPage() {
         <CardContent className="flex min-h-80 flex-col items-center justify-center gap-3 p-8 text-center">
           <Loader2 className="h-9 w-9 animate-spin text-primary" />
           <div>
-            <h1 className="font-semibold">Analytics yuklanmoqda</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Talabalar natijalari va diagrammalar tayyorlanmoqda.
+            <h1 className="font-semibold">{t("Analytics yuklanmoqda")}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t("Talabalar natijalari va diagrammalar tayyorlanmoqda.")}
             </p>
           </div>
         </CardContent>
@@ -403,9 +393,9 @@ export default function AnalyticsPage() {
       <Card className="border-red-200 shadow-sm">
         <CardContent className="flex min-h-80 flex-col items-center justify-center p-8 text-center">
           <AlertCircle className="h-10 w-10 text-red-600" />
-          <h1 className="mt-4 text-lg font-semibold">Ma’lumot yuklanmadi</h1>
+          <h1 className="mt-4 text-lg font-semibold">{t("Ma’lumot yuklanmadi")}</h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-            {error}
+            {t(error)}
           </p>
           <Button
             type="button"
@@ -413,8 +403,7 @@ export default function AnalyticsPage() {
             className="mt-5"
             onClick={() => setReloadKey((value) => value + 1)}
           >
-            <RefreshCw className="mr-2 h-4 w-4" />
-            Qayta urinish
+            <RefreshCw className="mr-2 h-4 w-4" />{t("Qayta urinish")}
           </Button>
         </CardContent>
       </Card>
@@ -448,58 +437,50 @@ export default function AnalyticsPage() {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">Analytics</h1>
-            <Badge variant="secondary">Real backend ma’lumotlari</Badge>
+            <h1 className="text-2xl font-semibold tracking-tight">{t("Analytics")}</h1>
+            <Badge variant="secondary">{t("Real backend ma’lumotlari")}</Badge>
             {loading ? (
               <Badge variant="outline" className="gap-1">
-                <Loader2 className="h-3 w-3 animate-spin" />
-                Yangilanmoqda
+                <Loader2 className="h-3 w-3 animate-spin" />{t("Yangilanmoqda")}
               </Badge>
             ) : null}
           </div>
-          <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
-            O‘qituvchi faqat o‘zi biriktirgan talabalar natijalarini guruh,
-            talaba, tajriba turi, topshiriq rejimi, mavzu, hafta, baholash
-            bosqichi va akademik davr bo‘yicha tahlil qiladi.
+          <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">{t("O‘qituvchi faqat o‘zi biriktirgan talabalar natijalarini guruh, talaba, tajriba turi, topshiriq rejimi, mavzu, hafta, baholash bosqichi va akademik davr bo‘yicha tahlil qiladi.")}
           </p>
         </div>
         <Button type="button" variant="outline" onClick={resetFilters}>
-          <RefreshCw className="mr-2 h-4 w-4" />
-          Filtrlarni tozalash
+          <RefreshCw className="mr-2 h-4 w-4" />{t("Filtrlarni tozalash")}
         </Button>
       </div>
 
       {error ? (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          <span>{error}</span>
+          <span>{t(error)}</span>
           <Button
             type="button"
             size="sm"
             variant="outline"
             onClick={() => setReloadKey((value) => value + 1)}
-          >
-            Qayta urinish
+          >{t("Qayta urinish")}
           </Button>
         </div>
       ) : null}
 
       <Card className="shadow-sm">
         <CardHeader>
-          <CardTitle className="text-base">Tahlil filtrlari</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Filtrlar o‘zgarganda metrikalar va diagrammalar backenddan qayta
-            hisoblanadi.
+          <CardTitle className="text-base">{t("Tahlil filtrlari")}</CardTitle>
+          <p className="text-sm text-muted-foreground">{t("Filtrlar o‘zgarganda metrikalar va diagrammalar backenddan qayta hisoblanadi.")}
           </p>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <label className="space-y-2 text-sm font-medium">
-            <span>Guruh</span>
+            <span>{t("Guruh")}</span>
             <select
               className={selectClass}
               value={group}
               onChange={(event) => updateGroup(event.target.value)}
             >
-              <option value="all">Barcha guruhlar</option>
+              <option value="all">{t("Barcha guruhlar")}</option>
               {filters.groups.map((item) => (
                 <option key={item} value={item}>
                   {item}
@@ -509,7 +490,7 @@ export default function AnalyticsPage() {
           </label>
 
           <label className="space-y-2 text-sm font-medium">
-            <span>Tajriba-sinov turi</span>
+            <span>{t("Tajriba-sinov turi")}</span>
             <select
               className={selectClass}
               value={experimentType}
@@ -519,20 +500,20 @@ export default function AnalyticsPage() {
                 )
               }
             >
-              <option value="all">Barchasi</option>
-              <option value="experimental">Tajriba guruhi</option>
-              <option value="control">Nazorat guruhi</option>
+              <option value="all">{t("Barchasi")}</option>
+              <option value="experimental">{t("Tajriba guruhi")}</option>
+              <option value="control">{t("Nazorat guruhi")}</option>
             </select>
           </label>
 
           <label className="space-y-2 text-sm font-medium">
-            <span>Talaba</span>
+            <span>{t("Talaba")}</span>
             <select
               className={selectClass}
               value={studentId}
               onChange={(event) => setStudentId(event.target.value)}
             >
-              <option value="all">Barcha talabalar</option>
+              <option value="all">{t("Barcha talabalar")}</option>
               {studentOptions.map((student) => (
                 <option key={student.id} value={student.id}>
                   {student.full_name}
@@ -542,7 +523,7 @@ export default function AnalyticsPage() {
           </label>
 
           <label className="space-y-2 text-sm font-medium">
-            <span>Topshiriq rejimi</span>
+            <span>{t("Topshiriq rejimi")}</span>
             <select
               className={selectClass}
               value={taskMode}
@@ -550,20 +531,20 @@ export default function AnalyticsPage() {
                 setTaskMode(event.target.value as "all" | TaskMode)
               }
             >
-              <option value="all">Barcha rejimlar</option>
-              <option value="etalon">Etalon</option>
-              <option value="optional">Ixtiyoriy</option>
+              <option value="all">{t("Barcha rejimlar")}</option>
+              <option value="etalon">{t("Etalon")}</option>
+              <option value="optional">{t("Ixtiyoriy")}</option>
             </select>
           </label>
 
           <label className="space-y-2 text-sm font-medium">
-            <span>Mavzu</span>
+            <span>{t("Mavzu")}</span>
             <select
               className={selectClass}
               value={topic}
               onChange={(event) => setTopic(event.target.value)}
             >
-              <option value="all">Barcha mavzular</option>
+              <option value="all">{t("Barcha mavzular")}</option>
               {filters.topics.map((item) => (
                 <option key={item} value={item}>
                   {item}
@@ -573,45 +554,45 @@ export default function AnalyticsPage() {
           </label>
 
           <label className="space-y-2 text-sm font-medium">
-            <span>Hafta</span>
+            <span>{t("Hafta")}</span>
             <select
               className={selectClass}
               value={weekNumber}
               onChange={(event) => setWeekNumber(event.target.value)}
             >
-              <option value="all">Barcha haftalar</option>
+              <option value="all">{t("Barcha haftalar")}</option>
               {filters.week_numbers.map((item) => (
                 <option key={item} value={String(item)}>
-                  {item}-hafta
+                  {t("{0}-hafta", item)}
                 </option>
               ))}
             </select>
           </label>
 
           <label className="space-y-2 text-sm font-medium">
-            <span>Baholash bosqichi</span>
+            <span>{t("Baholash bosqichi")}</span>
             <select
               className={selectClass}
               value={assessmentStage}
               onChange={(event) => setAssessmentStage(event.target.value)}
             >
-              <option value="all">Barcha bosqichlar</option>
+              <option value="all">{t("Barcha bosqichlar")}</option>
               {filters.assessment_stages.map((item) => (
                 <option key={item} value={item}>
-                  {stageLabel(item)}
+                  {t(stageLabel(item))}
                 </option>
               ))}
             </select>
           </label>
 
           <label className="space-y-2 text-sm font-medium">
-            <span>Akademik davr</span>
+            <span>{t("Akademik davr")}</span>
             <select
               className={selectClass}
               value={academicPeriod}
               onChange={(event) => setAcademicPeriod(event.target.value)}
             >
-              <option value="all">Barcha davrlar</option>
+              <option value="all">{t("Barcha davrlar")}</option>
               {filters.academic_periods.map((item) => (
                 <option key={item} value={item}>
                   {item}
@@ -626,10 +607,8 @@ export default function AnalyticsPage() {
         <Card className="border-dashed shadow-sm">
           <CardContent className="flex min-h-64 flex-col items-center justify-center p-8 text-center">
             <CircleOff className="h-10 w-10 text-muted-foreground" />
-            <h2 className="mt-4 text-lg font-semibold">Mos talaba topilmadi</h2>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-              Tanlangan filtrlar bir-biriga mos kelmadi. Boshqa guruh, talaba
-              yoki tajriba turini tanlang.
+            <h2 className="mt-4 text-lg font-semibold">{t("Mos talaba topilmadi")}</h2>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">{t("Tanlangan filtrlar bir-biriga mos kelmadi. Boshqa guruh, talaba yoki tajriba turini tanlang.")}
             </p>
             <Button
               type="button"
@@ -637,8 +616,7 @@ export default function AnalyticsPage() {
               className="mt-5"
               onClick={resetFilters}
             >
-              <RefreshCw className="mr-2 h-4 w-4" />
-              Filtrlarni tozalash
+              <RefreshCw className="mr-2 h-4 w-4" />{t("Filtrlarni tozalash")}
             </Button>
           </CardContent>
         </Card>
@@ -646,12 +624,10 @@ export default function AnalyticsPage() {
         <Card className="border-dashed shadow-sm">
           <CardContent className="flex min-h-64 flex-col items-center justify-center p-8 text-center">
             <CircleOff className="h-10 w-10 text-muted-foreground" />
-            <h2 className="mt-4 text-lg font-semibold">
-              Baholangan natija hali mavjud emas
+            <h2 className="mt-4 text-lg font-semibold">{t("Baholangan natija hali mavjud emas")}
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-              {scopeLabel} bo‘yicha {summary.student_count} nafar talaba topildi,
-              ammo tanlangan kesimda hali baholangan topshiriq yo‘q.
+              {t("{0}: jami {1} nafar talaba topildi, ammo tanlangan kesimda hali baholangan topshiriq yo‘q.", scopeLabel, summary.student_count)}
             </p>
           </CardContent>
         </Card>
@@ -659,33 +635,33 @@ export default function AnalyticsPage() {
         <>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <MetricCard
-              title="Tanlangan talabalar"
+              title={t("Tanlangan talabalar")}
               value={String(summary.student_count)}
-              hint={`${summary.evaluated_student_count} nafarida natija mavjud`}
+              hint={t("{0} nafarida natija mavjud", summary.evaluated_student_count)}
               icon={<Users className="h-4 w-4" />}
             />
             <MetricCard
-              title="Yakuniy o‘rtacha"
+              title={t("Yakuniy o‘rtacha")}
               value={formatScore(summary.final_average, "/100")}
-              hint={`Boshlang‘ich: ${formatScore(summary.initial_average)}`}
+              hint={t("Boshlang‘ich: {0}", formatScore(summary.initial_average))}
               icon={<Target className="h-4 w-4" />}
               positive={growthPositive}
             />
             <MetricCard
-              title="Umumiy o‘sish"
+              title={t("Umumiy o‘sish")}
               value={formatSignedScore(summary.growth)}
-              hint="Boshlang‘ichdan yakuniygacha"
+              hint={t("Boshlang‘ichdan yakuniygacha")}
               icon={<TrendingUp className="h-4 w-4" />}
               positive={growthPositive}
             />
             <MetricCard
-              title="Muvaffaqiyat"
+              title={t("Muvaffaqiyat")}
               value={
                 summary.success_rate === null
                   ? "—"
                   : `${summary.success_rate.toFixed(0)}%`
               }
-              hint={`Baholangan ${summary.evaluated_student_count} talaba; 2-urinish: ${formatSignedScore(summary.second_attempt_growth)}`}
+              hint={t("Baholangan {0} talaba; 2-urinish: {1}", summary.evaluated_student_count, formatSignedScore(summary.second_attempt_growth))}
               icon={<BarChart3 className="h-4 w-4" />}
               positive={successPositive}
             />
@@ -693,7 +669,7 @@ export default function AnalyticsPage() {
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <MetricCard
-              title="Median"
+              title={t("Median")}
               value={formatScore(analytics.descriptive_statistics.median, "/100")}
               hint={`N=${analytics.descriptive_statistics.count}; SD=${formatScore(analytics.descriptive_statistics.standard_deviation)}`}
               icon={<BarChart3 className="h-4 w-4" />}
@@ -701,13 +677,13 @@ export default function AnalyticsPage() {
             <MetricCard
               title="Min / Max"
               value={`${formatScore(analytics.descriptive_statistics.minimum)} / ${formatScore(analytics.descriptive_statistics.maximum)}`}
-              hint="Talabalar o‘rtacha natijasi oralig‘i"
+              hint={t("Talabalar o‘rtacha natijasi oralig‘i")}
               icon={<Target className="h-4 w-4" />}
             />
             <MetricCard
-              title="Pretest-posttest"
+              title={t("Pretest-posttest")}
               value={formatSignedScore(analytics.pre_post_statistics.mean_difference)}
-              hint={`Juft talabalar: ${analytics.pre_post_statistics.paired_count}; o‘sish: ${formatPercent(analytics.pre_post_statistics.percent_growth)}`}
+              hint={t("Juft talabalar: {0}; o‘sish: {1}", analytics.pre_post_statistics.paired_count, formatPercent(analytics.pre_post_statistics.percent_growth))}
               icon={<TrendingUp className="h-4 w-4" />}
               positive={
                 analytics.pre_post_statistics.mean_difference === null
@@ -718,7 +694,7 @@ export default function AnalyticsPage() {
             <MetricCard
               title="Cohen’s dz / p"
               value={`${formatScore(analytics.pre_post_statistics.cohen_dz)} / ${formatPValue(analytics.pre_post_statistics.p_value)}`}
-              hint="Juftlangan t-test uchun ilmiy indikator"
+              hint={t("Juftlangan t-test uchun ilmiy indikator")}
               icon={<BarChart3 className="h-4 w-4" />}
             />
           </div>
@@ -726,22 +702,19 @@ export default function AnalyticsPage() {
           <div className="grid gap-6 2xl:grid-cols-2">
             <Card className="shadow-sm">
               <CardHeader>
-                <CardTitle className="text-base">
-                  Ilmiy-statistik jadval
+                <CardTitle className="text-base">{t("Ilmiy-statistik jadval")}
                 </CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  Pretest va posttest juft natijalari bo‘yicha mean, median,
-                  SD, min/max, Cohen’s dz, 95% ishonch oralig‘i va p-value.
+                <p className="text-sm text-muted-foreground">{t("Pretest va posttest juft natijalari bo‘yicha mean, median, SD, min/max, Cohen’s dz, 95% ishonch oralig‘i va p-value.")}
                 </p>
               </CardHeader>
               <CardContent className="space-y-4 overflow-x-auto">
                 <table className="w-full min-w-[620px] border-collapse text-sm">
                   <thead>
                     <tr className="border-b text-left text-muted-foreground">
-                      <th className="py-2 pr-4 font-medium">Ko‘rsatkich</th>
-                      <th className="py-2 pr-4 font-medium">Boshlang‘ich</th>
-                      <th className="py-2 pr-4 font-medium">Yakuniy</th>
-                      <th className="py-2 pr-4 font-medium">Farq</th>
+                      <th className="py-2 pr-4 font-medium">{t("Ko‘rsatkich")}</th>
+                      <th className="py-2 pr-4 font-medium">{t("Boshlang‘ich")}</th>
+                      <th className="py-2 pr-4 font-medium">{t("Yakuniy")}</th>
+                      <th className="py-2 pr-4 font-medium">{t("Farq")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -789,7 +762,7 @@ export default function AnalyticsPage() {
 
                 <div className="grid gap-3 rounded-xl border bg-muted/20 p-4 text-sm md:grid-cols-2">
                   <div>
-                    <span className="text-muted-foreground">95% ishonch oralig‘i: </span>
+                    <span className="text-muted-foreground">{t("95% ishonch oralig‘i:")} {" "} </span>
                     <strong>
                       {formatScore(
                         analytics.pre_post_statistics.confidence_interval_95_low,
@@ -810,7 +783,7 @@ export default function AnalyticsPage() {
                     </strong>
                   </div>
                   <div>
-                    <span className="text-muted-foreground">p-value: </span>
+                    <span className="text-muted-foreground">{t("p-value:")} {" "} </span>
                     <strong>
                       {formatPValue(analytics.pre_post_statistics.p_value)}
                     </strong>
@@ -830,30 +803,27 @@ export default function AnalyticsPage() {
 
             <Card className="shadow-sm">
               <CardHeader>
-                <CardTitle className="text-base">
-                  Tajriba va nazorat guruhi statistikasi
+                <CardTitle className="text-base">{t("Tajriba va nazorat guruhi statistikasi")}
                 </CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  Har bir guruh bo‘yicha pretest-posttest o‘sishi va guruhlar
-                  o‘rtasidagi farq.
+                <p className="text-sm text-muted-foreground">{t("Har bir guruh bo‘yicha pretest-posttest o‘sishi va guruhlar o‘rtasidagi farq.")}
                 </p>
               </CardHeader>
               <CardContent className="space-y-4 overflow-x-auto">
                 <table className="w-full min-w-[640px] border-collapse text-sm">
                   <thead>
                     <tr className="border-b text-left text-muted-foreground">
-                      <th className="py-2 pr-4 font-medium">Guruh</th>
-                      <th className="py-2 pr-4 font-medium">Talaba</th>
-                      <th className="py-2 pr-4 font-medium">Juft N</th>
-                      <th className="py-2 pr-4 font-medium">Boshlang‘ich</th>
-                      <th className="py-2 pr-4 font-medium">Yakuniy</th>
-                      <th className="py-2 pr-4 font-medium">O‘sish</th>
+                      <th className="py-2 pr-4 font-medium">{t("Guruh")}</th>
+                      <th className="py-2 pr-4 font-medium">{t("Talaba")}</th>
+                      <th className="py-2 pr-4 font-medium">{t("Juft N")}</th>
+                      <th className="py-2 pr-4 font-medium">{t("Boshlang‘ich")}</th>
+                      <th className="py-2 pr-4 font-medium">{t("Yakuniy")}</th>
+                      <th className="py-2 pr-4 font-medium">{t("O‘sish")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {analytics.group_statistics.map((item) => (
                       <tr key={item.group} className="border-b last:border-0">
-                        <td className="py-2 pr-4 font-medium">{item.label}</td>
+                        <td className="py-2 pr-4 font-medium">{t(item.label)}</td>
                         <td className="py-2 pr-4">{item.student_count}</td>
                         <td className="py-2 pr-4">{item.paired_count}</td>
                         <td className="py-2 pr-4">{formatScore(item.pretest.mean)}</td>
@@ -871,7 +841,7 @@ export default function AnalyticsPage() {
 
                 <div className="grid gap-3 rounded-xl border bg-muted/20 p-4 text-sm md:grid-cols-2">
                   <div>
-                    <span className="text-muted-foreground">O‘sish farqi: </span>
+                    <span className="text-muted-foreground">{t("O‘sish farqi:")} {" "} </span>
                     <strong>
                       {formatSignedScore(
                         analytics.between_group_statistics.growth_difference,
@@ -895,7 +865,7 @@ export default function AnalyticsPage() {
                     </strong>
                   </div>
                   <div>
-                    <span className="text-muted-foreground">p-value: </span>
+                    <span className="text-muted-foreground">{t("p-value:")} {" "} </span>
                     <strong>
                       {formatPValue(analytics.between_group_statistics.p_value)}
                     </strong>
@@ -909,8 +879,8 @@ export default function AnalyticsPage() {
           </div>
 
           <ChartCard
-            title="Natijaning davrlar bo‘yicha o‘zgarishi"
-            description="Boshlang‘ich diagnostikadan yakuniy nazoratgacha bo‘lgan dinamik o‘sish yoki pasayish. Chiziq uzilgan joylarda ma’lumot mavjud emas."
+            title={t("Natijaning davrlar bo‘yicha o‘zgarishi")}
+            description={t("Boshlang‘ich diagnostikadan yakuniy nazoratgacha bo‘lgan dinamik o‘sish yoki pasayish. Chiziq uzilgan joylarda ma’lumot mavjud emas.")}
             chartId="progress-line-chart"
             filename="natijalar-dinamikasi"
           >
@@ -922,13 +892,13 @@ export default function AnalyticsPage() {
                 hasActiveFilters ? baseline?.progress.values : undefined
               }
               mainLabel={scopeLabel}
-              comparisonLabel={hasActiveFilters ? "Umumiy o‘rtacha" : undefined}
+              comparisonLabel={hasActiveFilters ? t("Umumiy o‘rtacha") : undefined}
             />
           </ChartCard>
 
           <ChartCard
-            title="Etalon va ixtiyoriy rejimlar natijasi"
-            description="Tanlangan talaba yoki guruhning har ikki baholash rejimidagi o‘rtacha ballari va baholangan natijalar soni."
+            title={t("Etalon va ixtiyoriy rejimlar natijasi")}
+            description={t("Tanlangan talaba yoki guruhning har ikki baholash rejimidagi o‘rtacha ballari va baholangan natijalar soni.")}
             chartId="mode-comparison-chart"
             filename="etalon-ixtiyoriy-solishtiruvi"
           >
@@ -940,8 +910,8 @@ export default function AnalyticsPage() {
 
           <div className="grid gap-6 2xl:grid-cols-2">
             <ChartCard
-              title="Tajriba va nazorat guruhlari natijasi"
-              description="Tajriba-sinov boshidagi va yakunidagi o‘rtacha ballar taqqoslanadi."
+              title={t("Tajriba va nazorat guruhlari natijasi")}
+              description={t("Tajriba-sinov boshidagi va yakunidagi o‘rtacha ballar taqqoslanadi.")}
               chartId="group-bar-chart"
               filename="tajriba-nazorat-solishtiruvi"
             >
@@ -952,8 +922,8 @@ export default function AnalyticsPage() {
             </ChartCard>
 
             <ChartCard
-              title="Baholangan talabalar taqsimoti"
-              description="Natijasi mavjud talabalar sifat darajalari bo‘yicha taqsimlanadi."
+              title={t("Baholangan talabalar taqsimoti")}
+              description={t("Natijasi mavjud talabalar sifat darajalari bo‘yicha taqsimlanadi.")}
               chartId="score-donut-chart"
               filename="natijalar-taqsimoti"
             >
@@ -963,8 +933,8 @@ export default function AnalyticsPage() {
 
           <div className="grid gap-6 2xl:grid-cols-2">
             <ChartCard
-              title="Rubrika mezonlari tahlili"
-              description="Proyeksiya, o‘lcham, chiziqlar, aniqlik va standartlarga rioya qilish kesimida."
+              title={t("Rubrika mezonlari tahlili")}
+              description={t("Proyeksiya, o‘lcham, chiziqlar, aniqlik va standartlarga rioya qilish kesimida.")}
               chartId="criteria-radar-chart"
               filename="rubrika-mezonlari"
             >
@@ -977,43 +947,20 @@ export default function AnalyticsPage() {
 
             <Card className="shadow-sm">
               <CardHeader>
-                <CardTitle className="text-base">
-                  Ilmiy-metodik xulosa
+                <CardTitle className="text-base">{t("Ilmiy-metodik xulosa")}
                 </CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  Tanlangan kesim bo‘yicha real natijalardan avtomatik
-                  shakllangan qisqa tahlil.
+                <p className="text-sm text-muted-foreground">{t("Tanlangan kesim bo‘yicha real natijalardan avtomatik shakllangan qisqa tahlil.")}
                 </p>
               </CardHeader>
               <CardContent className="space-y-4 text-sm leading-6">
                 <div className="rounded-xl border bg-muted/20 p-4">
-                  <strong>{scopeLabel}</strong> bo‘yicha jami{" "}
-                  <strong>{summary.student_count}</strong> nafar talaba topildi.
-                  Ulardan <strong>{summary.evaluated_student_count}</strong>
-                  nafari kamida bitta baholangan natijaga ega.
+                  {t("{0}: jami {1} nafar talaba topildi. Ulardan {2} nafari kamida bitta baholangan natijaga ega.", scopeLabel, summary.student_count, summary.evaluated_student_count)}
                 </div>
 
-                <div className="rounded-xl border bg-muted/20 p-4">
-                  Boshlang‘ich o‘rtacha natija{" "}
-                  <strong>{formatScore(summary.initial_average)}</strong> ball,
-                  yakuniy natija esa{" "}
-                  <strong>{formatScore(summary.final_average)}</strong> ballni
-                  tashkil etdi. Umumiy o‘zgarish{" "}
-                  <strong>{formatSignedScore(summary.growth)}</strong> ball.
+                <div className="rounded-xl border bg-muted/20 p-4">{t("Boshlang‘ich o‘rtacha natija {0} ball, yakuniy natija esa {1} ballni tashkil etdi. Umumiy o‘zgarish {2} ball.", formatScore(summary.initial_average), formatScore(summary.final_average), formatSignedScore(summary.growth))}
                 </div>
 
-                <div className="rounded-xl border bg-muted/20 p-4">
-                  56 va undan yuqori o‘rtacha ballga ega talabalar ulushi{" "}
-                  <strong>
-                    {summary.success_rate === null
-                      ? "—"
-                      : `${summary.success_rate.toFixed(0)}%`}
-                  </strong>
-                  . Ikkinchi urinish mavjud topshiriqlarda o‘rtacha o‘zgarish{" "}
-                  <strong>
-                    {formatSignedScore(summary.second_attempt_growth)}
-                  </strong>{" "}
-                  ball.
+                <div className="rounded-xl border bg-muted/20 p-4">{t("56 va undan yuqori o‘rtacha ballga ega talabalar ulushi: {0}. Ikkinchi urinish mavjud topshiriqlarda o‘rtacha o‘zgarish: {1} ball.", summary.success_rate === null ? "—" : `${summary.success_rate.toFixed(0)}%`, formatSignedScore(summary.second_attempt_growth))}
                 </div>
               </CardContent>
             </Card>
@@ -1021,19 +968,15 @@ export default function AnalyticsPage() {
 
           <Card className="shadow-sm">
             <CardHeader>
-              <CardTitle className="text-base">
-                Rejimlar bo‘yicha rubrika profili
+              <CardTitle className="text-base">{t("Rejimlar bo‘yicha rubrika profili")}
               </CardTitle>
-              <p className="text-sm text-muted-foreground">
-                Etalon va ixtiyoriy rejimlar rubrikasi alohida ko‘rsatiladi.
-                Qiymatlar har bir mezon bo‘yicha 100 foizlik shkalaga
-                normalizatsiya qilingan o‘rtacha natijadir.
+              <p className="text-sm text-muted-foreground">{t("Etalon va ixtiyoriy rejimlar rubrikasi alohida ko‘rsatiladi. Qiymatlar har bir mezon bo‘yicha 100 foizlik shkalaga normalizatsiya qilingan o‘rtacha natijadir.")}
               </p>
             </CardHeader>
             <CardContent className="grid gap-4 lg:grid-cols-2">
               {analytics.rubric_profiles.map((profile) => (
                 <div key={profile.mode} className="rounded-xl border p-4">
-                  <h3 className="font-semibold">{profile.label}</h3>
+                  <h3 className="font-semibold">{t(profile.label)}</h3>
                   {profile.labels.length ? (
                     <div className="mt-3 space-y-3">
                       {profile.labels.map((label, index) => {
@@ -1042,7 +985,7 @@ export default function AnalyticsPage() {
                         return (
                           <div key={label} className="space-y-1">
                             <div className="flex items-center justify-between gap-3 text-sm">
-                              <span className="truncate">{label}</span>
+                              <span className="truncate">{t(label)}</span>
                               <strong>{formatScore(value, "%")}</strong>
                             </div>
                             <div className="h-2 overflow-hidden rounded-full bg-muted">
@@ -1058,8 +1001,7 @@ export default function AnalyticsPage() {
                       })}
                     </div>
                   ) : (
-                    <p className="mt-3 text-sm text-muted-foreground">
-                      Bu rejim bo‘yicha rubrika ma’lumoti hali mavjud emas.
+                    <p className="mt-3 text-sm text-muted-foreground">{t("Bu rejim bo‘yicha rubrika ma’lumoti hali mavjud emas.")}
                     </p>
                   )}
                 </div>
@@ -1068,8 +1010,8 @@ export default function AnalyticsPage() {
           </Card>
 
           <ChartCard
-            title="Talabalar kesimidagi natijalar xaritasi"
-            description="Ma’lumot mavjud bo‘lmagan kataklar chiziqcha bilan ko‘rsatiladi; bu 0 ball degani emas."
+            title={t("Talabalar kesimidagi natijalar xaritasi")}
+            description={t("Ma’lumot mavjud bo‘lmagan kataklar chiziqcha bilan ko‘rsatiladi; bu 0 ball degani emas.")}
             chartId="student-heatmap-chart"
             filename="talabalar-heatmap"
           >
@@ -1083,13 +1025,9 @@ export default function AnalyticsPage() {
           <Card className="shadow-sm">
             <CardHeader className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
               <div>
-                <CardTitle className="text-base">
-                  Maqola va komissiya uchun eksport jadvali
+                <CardTitle className="text-base">{t("Maqola va komissiya uchun eksport jadvali")}
                 </CardTitle>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Har bir talaba bo‘yicha pretest, haftalik natijalar, posttest,
-                  o‘rtacha ball va o‘sish. CSV faylni Excel, Jamovi, SPSS yoki R
-                  dasturlarida ochish mumkin.
+                <p className="mt-1 text-sm text-muted-foreground">{t("Har bir talaba bo‘yicha pretest, haftalik natijalar, posttest, o‘rtacha ball va o‘sish. CSV faylni Excel, Jamovi, SPSS yoki R dasturlarida ochish mumkin.")}
                 </p>
               </div>
               <Button
@@ -1097,25 +1035,24 @@ export default function AnalyticsPage() {
                 variant="outline"
                 onClick={() => exportRowsAsCsv(analytics.export_rows)}
               >
-                <Download className="mr-2 h-4 w-4" />
-                CSV export
+                <Download className="mr-2 h-4 w-4" />{t("CSV export")}
               </Button>
             </CardHeader>
             <CardContent className="overflow-x-auto">
               <table className="w-full min-w-[900px] border-collapse text-sm">
                 <thead>
                   <tr className="border-b text-left text-muted-foreground">
-                    <th className="py-2 pr-4 font-medium">Talaba</th>
-                    <th className="py-2 pr-4 font-medium">Guruh</th>
-                    <th className="py-2 pr-4 font-medium">Tajriba turi</th>
-                    <th className="py-2 pr-4 font-medium">Boshlang‘ich</th>
-                    <th className="py-2 pr-4 font-medium">1-hafta</th>
-                    <th className="py-2 pr-4 font-medium">2-hafta</th>
-                    <th className="py-2 pr-4 font-medium">3-hafta</th>
-                    <th className="py-2 pr-4 font-medium">4-hafta</th>
-                    <th className="py-2 pr-4 font-medium">Yakuniy</th>
-                    <th className="py-2 pr-4 font-medium">O‘rtacha</th>
-                    <th className="py-2 pr-4 font-medium">O‘sish</th>
+                    <th className="py-2 pr-4 font-medium">{t("Talaba")}</th>
+                    <th className="py-2 pr-4 font-medium">{t("Guruh")}</th>
+                    <th className="py-2 pr-4 font-medium">{t("Tajriba turi")}</th>
+                    <th className="py-2 pr-4 font-medium">{t("Boshlang‘ich")}</th>
+                    <th className="py-2 pr-4 font-medium">{t("1-hafta")}</th>
+                    <th className="py-2 pr-4 font-medium">{t("2-hafta")}</th>
+                    <th className="py-2 pr-4 font-medium">{t("3-hafta")}</th>
+                    <th className="py-2 pr-4 font-medium">{t("4-hafta")}</th>
+                    <th className="py-2 pr-4 font-medium">{t("Yakuniy")}</th>
+                    <th className="py-2 pr-4 font-medium">{t("O‘rtacha")}</th>
+                    <th className="py-2 pr-4 font-medium">{t("O‘sish")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1124,7 +1061,7 @@ export default function AnalyticsPage() {
                       <td className="py-2 pr-4 font-medium">{row.name}</td>
                       <td className="py-2 pr-4">{row.group_name ?? "—"}</td>
                       <td className="py-2 pr-4">
-                        {experimentGroupLabel(row.experiment_group)}
+                        {t(experimentGroupLabel(row.experiment_group))}
                       </td>
                       <td className="py-2 pr-4">{formatScore(row.pretest)}</td>
                       <td className="py-2 pr-4">{formatScore(row.week_1)}</td>
@@ -1139,9 +1076,7 @@ export default function AnalyticsPage() {
                 </tbody>
               </table>
               {analytics.export_rows.length > 30 ? (
-                <p className="mt-3 text-xs text-muted-foreground">
-                  Jadvalda dastlabki 30 ta qator ko‘rsatildi. To‘liq ma’lumot
-                  CSV export faylida mavjud.
+                <p className="mt-3 text-xs text-muted-foreground">{t("Jadvalda dastlabki 30 ta qator ko‘rsatildi. To‘liq ma’lumot CSV export faylida mavjud.")}
                 </p>
               ) : null}
             </CardContent>

@@ -1,8 +1,10 @@
 "use client";
+import { useI18n } from "@/i18n/provider";
 
 import { loginTeacher } from "@/api/auth";
 
 export default function TestApiPage() {
+  const { t } = useI18n();
   async function testLogin() {
     try {
       const res = await loginTeacher({
@@ -11,10 +13,10 @@ export default function TestApiPage() {
       });
 
       console.log("LOGIN NATIJA:", res);
-      alert("Login ishladi. Console ni tekshiring.");
+      alert(t("Login ishladi. Console ni tekshiring."));
     } catch (error) {
       console.error("LOGIN XATO:", error);
-      alert("Xatolik bor. Console ni tekshiring.");
+      alert(t("Xatolik bor. Console ni tekshiring."));
     }
   }
 
@@ -23,8 +25,7 @@ export default function TestApiPage() {
       <button
         onClick={testLogin}
         className="rounded-lg bg-black px-5 py-3 text-white"
-      >
-        Backend login test
+      >{t("Backend login test")}
       </button>
     </main>
   );

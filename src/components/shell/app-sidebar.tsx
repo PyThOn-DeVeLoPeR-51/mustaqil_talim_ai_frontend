@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/provider";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -16,13 +17,14 @@ const nav = [
 ];
 
 export function AppSidebar() {
+  const { t } = useI18n();
   const pathname = usePathname();
 
   return (
     <div className="sticky top-6 rounded-xl border bg-background p-4 shadow-sm">
       <div className="mb-4">
-        <div className="text-sm text-muted-foreground">Mustaqil ta’lim</div>
-        <div className="text-lg font-semibold">O‘qituvchi kabineti</div>
+        <div className="text-sm text-muted-foreground">{t("Mustaqil ta’lim")}</div>
+        <div className="text-lg font-semibold">{t("O‘qituvchi kabineti")}</div>
       </div>
 
       <div className="space-y-1">
@@ -42,14 +44,13 @@ export function AppSidebar() {
               )}
             >
               <Icon className="h-4 w-4 shrink-0" />
-              <span>{item.label}</span>
+              <span>{t(item.label)}</span>
             </Link>
           );
         })}
       </div>
 
-      <div className="mt-6 rounded-lg bg-muted/50 p-3 text-xs leading-5 text-muted-foreground">
-        Etalon va ixtiyoriy rejim, ikki urinish hamda tajriba-sinov monitoringi.
+      <div className="mt-6 rounded-lg bg-muted/50 p-3 text-xs leading-5 text-muted-foreground">{t("Etalon va ixtiyoriy rejim, ikki urinish hamda tajriba-sinov monitoringi.")}
       </div>
     </div>
   );

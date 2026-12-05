@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/i18n/provider";
+import { useLatestRequest } from "@/lib/use-latest-request";
 
 import {
   ChangeEvent,
@@ -248,6 +250,7 @@ function sourceScoreLabel(score: number) {
 }
 
 function RagSources({ message }: { message: AIMentorChatMessage }) {
+  const { t } = useI18n();
   const rag = getRagMetadata(message);
   if (!rag) return null;
 
@@ -259,14 +262,12 @@ function RagSources({ message }: { message: AIMentorChatMessage }) {
     <div className="mt-4 border-t pt-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
-          <BookOpen className="h-3.5 w-3.5" />
-          Topilgan manbalar
+          <BookOpen className="h-3.5 w-3.5" />{t("Topilgan manbalar")}
         </span>
         <Badge variant="outline" className="h-5 px-1.5 text-[10px]">
-          {sources.length} ta
+          {sources.length}{t("ta")}
         </Badge>
-        <span className="text-[11px] text-muted-foreground">
-          O‘qituvchi yuklagan materiallar
+        <span className="text-[11px] text-muted-foreground">{t("O‘qituvchi yuklagan materiallar")}
         </span>
       </div>
 
@@ -289,7 +290,7 @@ function RagSources({ message }: { message: AIMentorChatMessage }) {
                     </span>
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
-                    <span>{sourceLocationLabel(source)}</span>
+                    <span>{t(sourceLocationLabel(source))}</span>
                     <span aria-hidden="true">•</span>
                     <span>{sourceScoreLabel(source.score)}</span>
                   </div>
@@ -308,6 +309,7 @@ function RagSources({ message }: { message: AIMentorChatMessage }) {
 }
 
 export default function MentorPage() {
+  const { t } = useI18n();
   const [questions, setQuestions] = useState<AIMentorDiagnosticQuestion[]>([]);
   const [llmStatus, setLlmStatus] = useState<AIMentorLLMStatus | null>(null);
   const [answers, setAnswers] = useState<DiagnosticFormAnswers>({});
@@ -325,28 +327,31 @@ export default function MentorPage() {
   const [startingNewChat, setStartingNewChat] = useState(false);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
 
-  const loadMentorData = useCallback(async () => {
-    setLoading(true);
-    setLoadError(null);
+  const beginRequest = useLatestRequest();
+  const fetchMentorData = useCallback(() => {
+    const isCurrent = beginRequest();
 
-    try {
-      const [
+    return Promise.all([
+      getAIMentorLLMStatus(),
+      getAIMentorDiagnosticQuestions(),
+      getAIMentorDiagnosticSessions(),
+      getCurrentAIMentorPlan(),
+      getAIMentorChatSessions(),
+    ]).then(async ([
         llmProviderStatus,
         questionRows,
         diagnosticSessions,
         currentPlan,
         chatSessions,
-      ] = await Promise.all([
-        getAIMentorLLMStatus(),
-        getAIMentorDiagnosticQuestions(),
-        getAIMentorDiagnosticSessions(),
-        getCurrentAIMentorPlan(),
-        getAIMentorChatSessions(),
-      ]);
+      ]) => {
+
+      if (!isCurrent()) return;
 
       const latestSession = diagnosticSessions[0]
         ? await getAIMentorDiagnosticSession(diagnosticSessions[0].id)
         : null;
+
+      if (!isCurrent()) return;
 
       const preferredChat = currentPlan
         ? chatSessions.find(
@@ -363,6 +368,8 @@ export default function MentorPage() {
         ? await getAIMentorChatSession(preferredChat.id)
         : null;
 
+      if (!isCurrent()) return;
+
       setLlmStatus(llmProviderStatus);
       setQuestions(questionRows);
       setDiagnostic(latestSession);
@@ -370,7 +377,8 @@ export default function MentorPage() {
       setPlanData(currentPlan);
       setChatSession(chatDetail);
       setMessages(chatDetail?.messages ?? []);
-    } catch (error) {
+    }).catch((error) => {
+      if (!isCurrent()) return;
       console.error("AI Mentor data loading error:", error);
       setLoadError(
         getApiErrorMessage(
@@ -378,14 +386,20 @@ export default function MentorPage() {
           "AI Mentor ma’lumotlarini backenddan yuklab bo‘lmadi.",
         ),
       );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    }).finally(() => {
+      if (isCurrent()) setLoading(false);
+    });
+  }, [beginRequest]);
+
+  async function loadMentorData() {
+    setLoading(true);
+    setLoadError(null);
+    await fetchMentorData();
+  }
 
   useEffect(() => {
-    void loadMentorData();
-  }, [loadMentorData]);
+    void fetchMentorData();
+  }, [fetchMentorData]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -459,7 +473,7 @@ export default function MentorPage() {
 
   async function generatePlan() {
     if (completedProfile < 100) {
-      toast.error("Barcha majburiy diagnostik savollarga javob bering.");
+      toast.error(t("Barcha majburiy diagnostik savollarga javob bering."));
       return;
     }
 
@@ -492,16 +506,16 @@ export default function MentorPage() {
       }
 
       if (createdPlan.plan.generation_source === "llm") {
-        toast.success("AI siz uchun 4 haftalik shaxsiy reja yaratdi.");
+        toast.success(t("AI siz uchun 4 haftalik shaxsiy reja yaratdi."));
       } else {
         toast.warning(
-          "AI xizmati vaqtincha ishlamadi. Reja zaxira algoritm orqali yaratildi.",
+          t("AI xizmati vaqtincha ishlamadi. Reja zaxira algoritm orqali yaratildi."),
         );
       }
     } catch (error) {
       console.error("AI Mentor plan creation error:", error);
       toast.error(
-        getApiErrorMessage(error, "Shaxsiy rejani yaratib bo‘lmadi."),
+        t(getApiErrorMessage(error, "Shaxsiy rejani yaratib bo‘lmadi.")),
       );
     } finally {
       setCreatingPlan(false);
@@ -518,14 +532,14 @@ export default function MentorPage() {
       const refreshedPlan = await getCurrentAIMentorPlan();
       setPlanData(refreshedPlan);
       toast.success(
-        nextStatus === "completed"
+        t(nextStatus === "completed"
           ? "Vazifa bajarildi deb belgilandi."
-          : "Vazifa qayta ochildi.",
+          : "Vazifa qayta ochildi."),
       );
     } catch (error) {
       console.error("AI Mentor progress update error:", error);
       toast.error(
-        getApiErrorMessage(error, "Vazifa holatini yangilab bo‘lmadi."),
+        t(getApiErrorMessage(error, "Vazifa holatini yangilab bo‘lmadi.")),
       );
     } finally {
       setUpdatingItemId(null);
@@ -639,7 +653,7 @@ export default function MentorPage() {
           }
 
           toast.warning(
-            "AI xizmatida vaqtinchalik uzilish bo‘ldi. Zaxira javob ko‘rsatilmoqda.",
+            t("AI xizmatida vaqtinchalik uzilish bo‘ldi. Zaxira javob ko‘rsatilmoqda."),
           );
         },
         onDone: (payload) => {
@@ -654,7 +668,7 @@ export default function MentorPage() {
       });
     } catch (error) {
       console.error("AI Mentor streaming chat error:", error);
-      toast.error(getApiErrorMessage(error, "Xabarni yuborib bo‘lmadi."));
+      toast.error(t(getApiErrorMessage(error, "Xabarni yuborib bo‘lmadi.")));
 
       if (activeChat) {
         try {
@@ -685,23 +699,23 @@ export default function MentorPage() {
       }
       setChatSession(null);
       setMessages([]);
-      toast.success("Yangi chat boshlandi. Eski tarix backendda saqlanib qoldi.");
+      toast.success(t("Yangi chat boshlandi. Eski tarix backendda saqlanib qoldi."));
     } catch (error) {
       console.error("AI Mentor new chat error:", error);
-      toast.error(getApiErrorMessage(error, "Yangi chatni boshlab bo‘lmadi."));
+      toast.error(t(getApiErrorMessage(error, "Yangi chatni boshlab bo‘lmadi.")));
     } finally {
       setStartingNewChat(false);
     }
   }
 
   if (loading) {
-    return <LoadingState title="AI Mentor ma’lumotlari yuklanmoqda..." />;
+    return <LoadingState title={t("AI Mentor ma’lumotlari yuklanmoqda...")} />;
   }
 
   if (loadError) {
     return (
       <ErrorState
-        title="AI Mentor yuklanmadi"
+        title={t("AI Mentor yuklanmadi")}
         description={loadError}
         onRetry={() => void loadMentorData()}
       />
@@ -712,19 +726,17 @@ export default function MentorPage() {
     <div className="space-y-6">
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">AI Mentor</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("AI Mentor")}</h1>
           <Badge variant="secondary">
             {llmStatus?.provider === "mock"
-              ? "Sinov AI"
+              ? t("Sinov AI")
               : llmStatus?.configured
-                ? "Haqiqiy AI faol"
-                : "AI sozlanmagan"}
+                ? t("Haqiqiy AI faol")
+                : t("AI sozlanmagan")}
           </Badge>
-          <Badge variant="outline">Bahoga ta’sir qilmaydi</Badge>
+          <Badge variant="outline">{t("Bahoga ta’sir qilmaydi")}</Badge>
         </div>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-          Diagnostik savollarga javob bering, backendda saqlanadigan 4 haftalik
-          shaxsiy reja oling va AI Mentor bilan suhbatlashing.
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{t("Diagnostik savollarga javob bering, backendda saqlanadigan 4 haftalik shaxsiy reja oling va AI Mentor bilan suhbatlashing.")}
         </p>
       </div>
 
@@ -734,11 +746,9 @@ export default function MentorPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <Sparkles className="h-4 w-4" />
-                  Diagnostik savollar
+                  <Sparkles className="h-4 w-4" />{t("Diagnostik savollar")}
                 </CardTitle>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Majburiy savollar reja mazmuni va yuklamasini belgilaydi.
+                <p className="mt-1 text-sm text-muted-foreground">{t("Majburiy savollar reja mazmuni va yuklamasini belgilaydi.")}
                 </p>
               </div>
               <Badge variant="outline">{completedProfile}%</Badge>
@@ -755,17 +765,16 @@ export default function MentorPage() {
               return (
                 <div key={question.id} className="space-y-2">
                   <div className="flex items-start gap-2 text-sm font-medium">
-                    <span>{question.question_text}</span>
+                    <span>{t(question.question_text)}</span>
                     {!question.is_required ? (
-                      <Badge variant="outline" className="shrink-0 font-normal">
-                        Ixtiyoriy
+                      <Badge variant="outline" className="shrink-0 font-normal">{t("Ixtiyoriy")}
                       </Badge>
                     ) : null}
                   </div>
 
                   {question.help_text ? (
                     <p className="text-xs leading-5 text-muted-foreground">
-                      {question.help_text}
+                      {t(question.help_text)}
                     </p>
                   ) : null}
 
@@ -780,12 +789,11 @@ export default function MentorPage() {
                         updateAnswer(question.id, option?.value ?? event.target.value);
                       }}
                     >
-                      <option value="" disabled>
-                        Variantni tanlang
+                      <option value="" disabled>{t("Variantni tanlang")}
                       </option>
                       {options.map((option) => (
                         <option key={String(option.value)} value={String(option.value)}>
-                          {option.label}
+                          {t(option.label)}
                         </option>
                       ))}
                     </select>
@@ -814,7 +822,7 @@ export default function MentorPage() {
                                 toggleMultipleChoice(question.id, option.value)
                               }
                             />
-                            <span>{option.label}</span>
+                            <span>{t(option.label)}</span>
                           </label>
                         );
                       })}
@@ -844,7 +852,7 @@ export default function MentorPage() {
                       onChange={(event: ChangeEvent<HTMLInputElement>) =>
                         updateAnswer(question.id, event.target.value)
                       }
-                      placeholder="Javobingizni yozing"
+                      placeholder={t("Javobingizni yozing")}
                     />
                   ) : null}
 
@@ -854,7 +862,7 @@ export default function MentorPage() {
                       onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
                         updateAnswer(question.id, event.target.value)
                       }
-                      placeholder="Batafsil javob yozishingiz mumkin"
+                      placeholder={t("Batafsil javob yozishingiz mumkin")}
                       rows={4}
                     />
                   ) : null}
@@ -867,11 +875,10 @@ export default function MentorPage() {
                         updateAnswer(question.id, event.target.value === "true")
                       }
                     >
-                      <option value="" disabled>
-                        Javobni tanlang
+                      <option value="" disabled>{t("Javobni tanlang")}
                       </option>
-                      <option value="true">Ha</option>
-                      <option value="false">Yo‘q</option>
+                      <option value="true">{t("Ha")}</option>
+                      <option value="false">{t("Yo‘q")}</option>
                     </select>
                   ) : null}
                 </div>
@@ -880,7 +887,7 @@ export default function MentorPage() {
 
             {diagnostic?.analysis_summary ? (
               <div className="rounded-lg border bg-muted/40 p-3 text-sm leading-6">
-                <div className="font-medium">So‘nggi diagnostika xulosasi</div>
+                <div className="font-medium">{t("So‘nggi diagnostika xulosasi")}</div>
                 <p className="mt-1 text-muted-foreground">
                   {diagnostic.analysis_summary}
                 </p>
@@ -898,11 +905,10 @@ export default function MentorPage() {
               ) : (
                 <Sparkles className="mr-2 h-4 w-4" />
               )}
-              {planData ? "Rejani yangilash" : "4 haftalik reja yaratish"}
+              {planData ? t("Rejani yangilash") : t("4 haftalik reja yaratish")}
             </Button>
             {completedProfile < 100 ? (
-              <p className="text-center text-xs text-muted-foreground">
-                Reja yaratish uchun barcha majburiy savollarga javob bering.
+              <p className="text-center text-xs text-muted-foreground">{t("Reja yaratish uchun barcha majburiy savollarga javob bering.")}
               </p>
             ) : null}
           </CardContent>
@@ -913,17 +919,15 @@ export default function MentorPage() {
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <CalendarDays className="h-4 w-4" />
-                  Shaxsiy tayyorlanish rejasi
+                  <CalendarDays className="h-4 w-4" />{t("Shaxsiy tayyorlanish rejasi")}
                 </CardTitle>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Har bir vazifa holati backendda talaba bo‘yicha alohida saqlanadi.
+                <p className="mt-1 text-sm text-muted-foreground">{t("Har bir vazifa holati backendda talaba bo‘yicha alohida saqlanadi.")}
                 </p>
               </div>
               {planData ? (
                 <Badge variant="secondary">
                   {planData.progress.completed_items}/{planData.progress.total_items}
-                  {" "}bajarildi
+                  {" "}{t("bajarildi")}
                 </Badge>
               ) : null}
             </div>
@@ -931,7 +935,7 @@ export default function MentorPage() {
             {planData ? (
               <div className="mt-3 space-y-2">
                 <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>Umumiy progress</span>
+                  <span>{t("Umumiy progress")}</span>
                   <span>{planData.progress.progress_percent}%</span>
                 </div>
                 <Progress value={planData.progress.progress_percent} />
@@ -943,10 +947,8 @@ export default function MentorPage() {
             {!planData ? (
               <div className="flex min-h-[420px] flex-col items-center justify-center rounded-xl border border-dashed bg-muted/20 p-8 text-center">
                 <BookOpen className="h-10 w-10 text-muted-foreground" />
-                <h2 className="mt-4 font-semibold">Hozircha reja yaratilmagan</h2>
-                <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-                  Chap tomondagi diagnostik savollarga javob berib, 4 haftalik
-                  shaxsiy rejangizni yarating.
+                <h2 className="mt-4 font-semibold">{t("Hozircha reja yaratilmagan")}</h2>
+                <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">{t("Chap tomondagi diagnostik savollarga javob berib, 4 haftalik shaxsiy rejangizni yarating.")}
                 </p>
               </div>
             ) : (
@@ -963,10 +965,10 @@ export default function MentorPage() {
                       }
                     >
                       {planData.plan.generation_source === "llm"
-                        ? "AI orqali yaratildi"
+                        ? t("AI orqali yaratildi")
                         : planData.plan.generation_source === "mock"
-                          ? "Zaxira reja"
-                          : "Qo‘lda yaratilgan"}
+                          ? t("Zaxira reja")
+                          : t("Qo‘lda yaratilgan")}
                     </Badge>
                   </div>
                   {planData.plan.summary ? (
@@ -984,7 +986,7 @@ export default function MentorPage() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <Badge>{week.week_number}-hafta</Badge>
+                          <Badge>{t("{0}-hafta", week.week_number)}</Badge>
                           <h2 className="mt-3 font-semibold">{week.title}</h2>
                           {week.goal ? (
                             <p className="mt-1 text-sm text-muted-foreground">
@@ -997,7 +999,7 @@ export default function MentorPage() {
 
                       {week.description ? (
                         <p className="mt-4 text-sm leading-6 text-muted-foreground">
-                          {week.description}
+                          {t(week.description)}
                         </p>
                       ) : null}
 
@@ -1012,7 +1014,7 @@ export default function MentorPage() {
                                 <div className="font-medium">{item.title}</div>
                                 {item.description ? (
                                   <p className="mt-1 text-sm leading-5 text-muted-foreground">
-                                    {item.description}
+                                    {t(item.description)}
                                   </p>
                                 ) : null}
                               </div>
@@ -1020,7 +1022,7 @@ export default function MentorPage() {
                                 variant={planStatusVariant(item.status)}
                                 className="shrink-0"
                               >
-                                {planItemStatusLabel(item.status)}
+                                {t(planItemStatusLabel(item.status))}
                               </Badge>
                             </div>
 
@@ -1029,7 +1031,7 @@ export default function MentorPage() {
                                 {item.estimated_minutes ? (
                                   <span className="flex items-center gap-1">
                                     <Clock3 className="h-3.5 w-3.5" />
-                                    {item.estimated_minutes} daqiqa
+                                    {t("{0} daqiqa", item.estimated_minutes)}
                                   </span>
                                 ) : null}
                                 {item.activity_type ? (
@@ -1058,8 +1060,8 @@ export default function MentorPage() {
                                   <CheckCircle2 className="h-4 w-4" />
                                 )}
                                 {item.status === "completed"
-                                  ? "Qayta ochish"
-                                  : "Bajarildi"}
+                                  ? t("Qayta ochish")
+                                  : t("Bajarildi")}
                               </Button>
                             </div>
                           </div>
@@ -1068,7 +1070,7 @@ export default function MentorPage() {
 
                       {week.expected_outcome ? (
                         <div className="mt-4 rounded-lg bg-muted/50 p-3 text-sm">
-                          <div className="font-medium">Kutiladigan natija</div>
+                          <div className="font-medium">{t("Kutiladigan natija")}</div>
                           <p className="mt-1 leading-5 text-muted-foreground">
                             {week.expected_outcome}
                           </p>
@@ -1087,12 +1089,9 @@ export default function MentorPage() {
         <CardHeader className="gap-3 border-b bg-muted/20 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Bot className="h-5 w-5" />
-              AI Mentor bilan chat
+              <Bot className="h-5 w-5" />{t("AI Mentor bilan chat")}
             </CardTitle>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Xabarlar backendda saqlanadi. AI javobi real vaqtda bosqichma-bosqich
-              ko‘rsatiladi; xizmat vaqtincha ishlamasa zaxira javob qo‘llanadi.
+            <p className="mt-1 text-sm text-muted-foreground">{t("Xabarlar backendda saqlanadi. AI javobi real vaqtda bosqichma-bosqich ko‘rsatiladi; xizmat vaqtincha ishlamasa zaxira javob qo‘llanadi.")}
             </p>
           </div>
           <Button
@@ -1106,8 +1105,7 @@ export default function MentorPage() {
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <MessageSquarePlus className="h-4 w-4" />
-            )}
-            Yangi chat
+            )}{t("Yangi chat")}
           </Button>
         </CardHeader>
 
@@ -1138,8 +1136,7 @@ export default function MentorPage() {
                     message.metadata_json?.stream_pending === true &&
                     !message.content ? (
                       <span className="inline-flex items-center gap-2 text-muted-foreground">
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        AI javob yozmoqda...
+                        <Loader2 className="h-4 w-4 animate-spin" />{t("AI javob yozmoqda...")}
                       </span>
                     ) : (
                       <>
@@ -1147,7 +1144,7 @@ export default function MentorPage() {
                           <div className="whitespace-pre-wrap">{message.content}</div>
                         ) : (
                           <div>
-                            <MarkdownMessage content={message.content} />
+                            <MarkdownMessage content={message.model_name === "frontend-welcome" && message.id === -1 ? t(message.content) : message.content} />
                             {message.metadata_json?.stream_pending === true ? (
                               <span
                                 className="mt-1 inline-block h-4 w-1 animate-pulse bg-current align-middle"
@@ -1180,7 +1177,7 @@ export default function MentorPage() {
               onChange={(event: ChangeEvent<HTMLInputElement>) =>
                 setInput(event.target.value)
               }
-              placeholder="Masalan: Bugungi rejamdagi vazifani qanday boshlayman?"
+              placeholder={t("Masalan: Bugungi rejamdagi vazifani qanday boshlayman?")}
               autoComplete="off"
               disabled={sendingMessage}
             />
@@ -1190,7 +1187,7 @@ export default function MentorPage() {
               ) : (
                 <Send className="h-4 w-4 sm:mr-2" />
               )}
-              <span className="hidden sm:inline">Yuborish</span>
+              <span className="hidden sm:inline">{t("Yuborish")}</span>
             </Button>
           </form>
         </CardContent>

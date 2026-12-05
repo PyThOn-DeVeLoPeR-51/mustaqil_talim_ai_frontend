@@ -1,6 +1,8 @@
 "use client";
+import { useI18n, translateCurrentLocale } from "@/i18n/provider";
+import { useLatestRequest } from "@/lib/use-latest-request";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 
@@ -122,16 +124,17 @@ function PreviewBox({
   openUrl?: string | null;
   hint: string;
 }) {
+  const { t } = useI18n();
   const finalUrl = getFileUrl(url);
   const finalOpenUrl = getFileUrl(openUrl ?? url);
 
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <div className="text-sm font-medium">{title}</div>
+        <div className="text-sm font-medium">{t(title)}</div>
 
         <Badge variant="outline" className="text-xs">
-          {finalUrl ? "Mavjud" : "Yo‘q"}
+          {finalUrl ? t("Mavjud") : t("Yo‘q")}
         </Badge>
       </div>
 
@@ -141,20 +144,20 @@ function PreviewBox({
             <iframe
               src={finalUrl}
               className="h-[520px] w-full"
-              title={title}
+              title={t(title)}
             />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={finalUrl}
-              alt={title}
+              alt={t(title)}
               className="max-h-[520px] w-full object-contain"
             />
           )}
         </div>
       ) : (
         <div className="flex aspect-video items-center justify-center rounded-xl border bg-muted/30 text-sm text-muted-foreground">
-          {hint}
+          {t(hint)}
         </div>
       )}
 
@@ -164,8 +167,7 @@ function PreviewBox({
           target="_blank"
           rel="noreferrer"
           className="text-xs text-blue-600 hover:underline"
-        >
-          Asl faylni yangi oynada ochish
+        >{t("Asl faylni yangi oynada ochish")}
         </a>
       ) : null}
     </div>
@@ -174,7 +176,12 @@ function PreviewBox({
 
 export default function StudentTaskDetailPage() {
   const params = useParams<{ id: string }>();
-  const taskId = Number(params.id);
+  // Each task gets its own upload, attempt-selection and request lifecycle.
+  return <StudentTaskDetail key={params.id} taskId={Number(params.id)} />;
+}
+
+function StudentTaskDetail({ taskId }: { taskId: number }) {
+  const { t } = useI18n();
 
   const [task, setTask] = useState<TaskRead | null>(null);
   const [results, setResults] = useState<ResultRead[]>([]);
@@ -214,13 +221,14 @@ export default function StudentTaskDetailPage() {
     : null;
   const referenceUrlForStudent = getFileUrl(referencePathForStudent);
 
-  async function reload() {
-    try {
-      setLoading(true);
-      const [taskData, resultRows] = await Promise.all([
-        getStudentTaskById(taskId),
-        getStudentTaskResults(taskId),
-      ]);
+  const beginRequest = useLatestRequest();
+  const fetchTaskDetail = useCallback(() => {
+    const isCurrent = beginRequest();
+    return Promise.all([
+      getStudentTaskById(taskId),
+      getStudentTaskResults(taskId),
+    ]).then(([taskData, resultRows]) => {
+      if (!isCurrent()) return;
 
       setTask(taskData);
       setResults(resultRows);
@@ -229,25 +237,34 @@ export default function StudentTaskDetailPage() {
         const latest = [...resultRows].sort((a, b) => b.attempt_number - a.attempt_number)[0];
         setActiveAttempt(latest.attempt_number);
       }
-    } catch (error) {
+    }).catch((error) => {
+      if (!isCurrent()) return;
       console.error(error);
-      toast.error("Topshiriq ma’lumotlarini yuklashda xatolik");
-    } finally {
-      setLoading(false);
-    }
+      toast.error(translateCurrentLocale("Topshiriq ma’lumotlarini yuklashda xatolik"));
+    }).finally(() => {
+      if (isCurrent()) setLoading(false);
+    });
+  }, [beginRequest, taskId]);
+
+  // A user-initiated refresh may update loading state before the network call.
+  async function reload() {
+    setLoading(true);
+    await fetchTaskDetail();
   }
 
   useEffect(() => {
-    reload();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [taskId]);
+    void fetchTaskDetail();
+  }, [fetchTaskDetail]);
 
   useEffect(() => {
-    if (!hasActiveEvaluation) return;
+    if (loading || !hasActiveEvaluation) return;
 
     let cancelled = false;
+    let polling = false;
 
     async function pollEvaluation() {
+      if (polling || cancelled) return;
+      polling = true;
       try {
         const rows: ResultRead[] = await getStudentTaskResults(taskId);
         if (cancelled) return;
@@ -264,6 +281,8 @@ export default function StudentTaskDetailPage() {
       } catch (error) {
         // Pollingdagi vaqtinchalik network xatosi submissionni buzmaydi.
         console.error("Drawing AI polling error", error);
+      } finally {
+        polling = false;
       }
     }
 
@@ -273,7 +292,7 @@ export default function StudentTaskDetailPage() {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [hasActiveEvaluation, taskId]);
+  }, [hasActiveEvaluation, taskId, loading]);
 
   async function doUpload() {
     if (!selectedFile || !nextAttempt) return;
@@ -286,14 +305,14 @@ export default function StudentTaskDetailPage() {
       });
 
       toast.success(
-        `Chizma qabul qilindi. ${result.attempt_number}-urinish AI baholash navbatiga qo‘yildi.`
+        t("Chizma qabul qilindi. {0}-urinish AI baholash navbatiga qo‘yildi.", result.attempt_number)
       );
       setSelectedFile(null);
       setActiveAttempt(result.attempt_number);
       await reload();
     } catch (error: unknown) {
       console.error(error);
-      toast.error(getApiErrorMessage(error, "Chizmani yuklashda xatolik"));
+      toast.error(t(getApiErrorMessage(error, "Chizmani yuklashda xatolik")));
     } finally {
       setUploading(false);
     }
@@ -302,9 +321,9 @@ export default function StudentTaskDetailPage() {
   if (loading) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Topshiriq" subtitle="Yuklanmoqda..." />
+        <PageHeader title={t("Topshiriq")} subtitle={t("Yuklanmoqda...")} />
         <Card>
-          <CardContent className="pt-6 text-sm text-muted-foreground">Yuklanmoqda...</CardContent>
+          <CardContent className="pt-6 text-sm text-muted-foreground">{t("Yuklanmoqda...")}</CardContent>
         </Card>
       </div>
     );
@@ -313,9 +332,9 @@ export default function StudentTaskDetailPage() {
   if (!task) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Topshiriq topilmadi" subtitle="Bu topshiriq sizga biriktirilmagan bo‘lishi mumkin." />
+        <PageHeader title={t("Topshiriq topilmadi")} subtitle={t("Bu topshiriq sizga biriktirilmagan bo‘lishi mumkin.")} />
         <Card>
-          <CardContent className="pt-6 text-sm text-muted-foreground">Topshiriq topilmadi.</CardContent>
+          <CardContent className="pt-6 text-sm text-muted-foreground">{t("Topshiriq topilmadi.")}</CardContent>
         </Card>
       </div>
     );
@@ -325,13 +344,13 @@ export default function StudentTaskDetailPage() {
     <div className="space-y-5">
       <PageHeader
         title={task.title}
-        subtitle={task.description || "Izoh yo‘q"}
+        literalTitle
+        subtitle={task.description || t("Izoh yo‘q")}
         right={
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline">{modeLabel(task.mode)}</Badge>
-            <Badge variant="secondary">Urinish: {sortedResults.length}/2</Badge>
-            <Button variant="outline" onClick={reload} disabled={loading || uploading}>
-              Yangilash
+            <Badge variant="outline">{t(modeLabel(task.mode))}</Badge>
+            <Badge variant="secondary">{t("Urinish:")} {" "} {sortedResults.length}/2</Badge>
+            <Button variant="outline" onClick={reload} disabled={loading || uploading}>{t("Yangilash")}
             </Button>
           </div>
         }
@@ -340,28 +359,28 @@ export default function StudentTaskDetailPage() {
       <div className="grid gap-3 md:grid-cols-4">
         <Card>
           <CardContent className="pt-5">
-            <div className="text-xs text-muted-foreground">Urinish holati</div>
+            <div className="text-xs text-muted-foreground">{t("Urinish holati")}</div>
             <div className="mt-1 text-2xl font-bold">{sortedResults.length}/2</div>
             <Progress value={progress} className="mt-3" />
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-5">
-            <div className="text-xs text-muted-foreground">Eng yaxshi ball</div>
+            <div className="text-xs text-muted-foreground">{t("Eng yaxshi ball")}</div>
             <div className="mt-1 text-2xl font-bold">{scoreText(best)}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-5">
-            <div className="text-xs text-muted-foreground">Oxirgi status</div>
+            <div className="text-xs text-muted-foreground">{t("Oxirgi status")}</div>
             <div className="mt-2">
-              <Badge variant={statusVariant(lastResult?.status, lastResult?.evaluation_status)}>{statusLabel(lastResult?.status, lastResult?.evaluation_status)}</Badge>
+              <Badge variant={statusVariant(lastResult?.status, lastResult?.evaluation_status)}>{t(statusLabel(lastResult?.status, lastResult?.evaluation_status))}</Badge>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-5">
-            <div className="text-xs text-muted-foreground">2-urinish farqi</div>
+            <div className="text-xs text-muted-foreground">{t("2-urinish farqi")}</div>
             <div className="mt-1 text-2xl font-bold">
               {diff === null ? "—" : diff > 0 ? `+${diff}` : diff}
             </div>
@@ -372,13 +391,13 @@ export default function StudentTaskDetailPage() {
       {task.instruction_file_url || task.instruction_file_path ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Topshiriq izoh fayli</CardTitle>
+            <CardTitle className="text-base">{t("Topshiriq izoh fayli")}</CardTitle>
           </CardHeader>
           <CardContent>
             <PreviewBox
-              title="O‘qituvchi biriktirgan ko‘rsatma fayli"
+              title={t("O‘qituvchi biriktirgan ko‘rsatma fayli")}
               url={task.instruction_file_url ?? task.instruction_file_path}
-              hint="Bu topshiriqqa qo‘shimcha ko‘rsatma fayli biriktirilmagan."
+              hint={t("Bu topshiriqqa qo‘shimcha ko‘rsatma fayli biriktirilmagan.")}
             />
           </CardContent>
         </Card>
@@ -386,19 +405,16 @@ export default function StudentTaskDetailPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Chizma yuklash</CardTitle>
+          <CardTitle className="text-base">{t("Chizma yuklash")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {hasActiveEvaluation ? (
-            <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">
-              Avvalgi chizma qabul qilindi va AI baholash navbatida. Natija tayyor bo‘lgach
-              sahifa avtomatik yangilanadi. Shu vaqt ichida keyingi urinishni yuborish bloklangan.
+            <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">{t("Avvalgi chizma qabul qilindi va AI baholash navbatida. Natija tayyor bo‘lgach sahifa avtomatik yangilanadi. Shu vaqt ichida keyingi urinishni yuborish bloklangan.")}
             </div>
           ) : nextAttempt ? (
             <>
-              <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">
-                Sizda <span className="font-semibold text-foreground">{nextAttempt}-urinish</span> mavjud.
-                {task.mode === "etalon" ? " AI etalon chizma bilan taqqoslaydi." : " AI ixtiyoriy rejim bo‘yicha baholaydi."}
+              <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">{t("Sizda")} {" "} <span className="font-semibold text-foreground">{nextAttempt}{t("-urinish")}</span>{t("mavjud.")}
+                {task.mode === "etalon" ? t(" AI etalon chizma bilan taqqoslaydi.") : t(" AI ixtiyoriy rejim bo‘yicha baholaydi.")}
               </div>
 
               <Input
@@ -409,7 +425,7 @@ export default function StudentTaskDetailPage() {
 
               {selectedFile ? (
                 <div className="rounded-lg border bg-background p-3 text-sm">
-                  <div className="font-medium">Tanlangan fayl</div>
+                  <div className="font-medium">{t("Tanlangan fayl")}</div>
                   <div className="text-muted-foreground">
                     {selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
                   </div>
@@ -418,16 +434,14 @@ export default function StudentTaskDetailPage() {
 
               <div className="flex flex-wrap gap-2">
                 <Button onClick={doUpload} disabled={!selectedFile || uploading}>
-                  {uploading ? "Yuklanmoqda..." : "Yuklash va AI navbatiga qo‘yish"}
+                  {uploading ? t("Yuklanmoqda...") : t("Yuklash va AI navbatiga qo‘yish")}
                 </Button>
-                <Button variant="outline" onClick={() => setSelectedFile(null)} disabled={uploading}>
-                  Bekor
+                <Button variant="outline" onClick={() => setSelectedFile(null)} disabled={uploading}>{t("Bekor")}
                 </Button>
               </div>
             </>
           ) : (
-            <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">
-              Siz 2 ta urinishni yakunlagansiz. Limit tugagan.
+            <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">{t("Siz 2 ta urinishni yakunlagansiz. Limit tugagan.")}
             </div>
           )}
         </CardContent>
@@ -436,15 +450,13 @@ export default function StudentTaskDetailPage() {
       {referenceUrlForStudent ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Etalon chizma</CardTitle>
+            <CardTitle className="text-base">{t("Etalon chizma")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">
-              2 ta urinish yakunlangani uchun etalon chizmani alohida oynada ko‘rishingiz mumkin.
+            <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">{t("2 ta urinish yakunlangani uchun etalon chizmani alohida oynada ko‘rishingiz mumkin.")}
             </div>
             <Button asChild variant="outline">
-              <a href={referenceUrlForStudent} target="_blank" rel="noreferrer">
-                Etalon chizmani alohida oynada ochish
+              <a href={referenceUrlForStudent} target="_blank" rel="noreferrer">{t("Etalon chizmani alohida oynada ochish")}
               </a>
             </Button>
           </CardContent>
@@ -455,7 +467,7 @@ export default function StudentTaskDetailPage() {
         <Card>
           <CardHeader>
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-              <CardTitle className="text-base">Natija tafsilotlari</CardTitle>
+              <CardTitle className="text-base">{t("Natija tafsilotlari")}</CardTitle>
               <div className="flex flex-wrap gap-2">
                 {sortedResults.map((result) => (
                   <Button
@@ -464,7 +476,7 @@ export default function StudentTaskDetailPage() {
                     size="sm"
                     onClick={() => setActiveAttempt(result.attempt_number)}
                   >
-                    {result.attempt_number}-urinish · {scoreText(result.total_score)}
+                    {result.attempt_number}{t("-urinish ·")} {" "} {scoreText(result.total_score)}
                   </Button>
                 ))}
               </div>
@@ -472,11 +484,10 @@ export default function StudentTaskDetailPage() {
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="flex flex-wrap gap-2">
-              <Badge variant={statusVariant(activeResult?.status, activeResult?.evaluation_status)}>
-                Status: {statusLabel(activeResult?.status, activeResult?.evaluation_status)}
+              <Badge variant={statusVariant(activeResult?.status, activeResult?.evaluation_status)}>{t("Status:")} {" "} {t(statusLabel(activeResult?.status, activeResult?.evaluation_status))}
               </Badge>
-              <Badge variant="secondary">Ball: {scoreText(activeResult?.total_score)}</Badge>
-              <Badge variant="outline">Sana: {formatDate(activeResult?.created_at)}</Badge>
+              <Badge variant="secondary">{t("Ball:")} {" "} {scoreText(activeResult?.total_score)}</Badge>
+              <Badge variant="outline">{t("Sana:")} {" "} {formatDate(activeResult?.created_at)}</Badge>
             </div>
 
             <DrawingAiResultDiagnostics result={activeResult} task={task} showReferencePreview={false} />
@@ -484,13 +495,13 @@ export default function StudentTaskDetailPage() {
             <Separator />
 
             <div className="space-y-4">
-              <div className="text-sm font-medium">Urinishlar taqqoslanishi</div>
+              <div className="text-sm font-medium">{t("Urinishlar taqqoslanishi")}</div>
               <div className="grid gap-3 md:grid-cols-2">
                 {sortedResults.map((result) => (
                   <div key={result.id} className="rounded-xl border p-4">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="font-semibold">{result.attempt_number}-urinish</div>
-                      <Badge variant={statusVariant(result.status, result.evaluation_status)}>{statusLabel(result.status, result.evaluation_status)}</Badge>
+                      <div className="font-semibold">{result.attempt_number}{t("-urinish")}</div>
+                      <Badge variant={statusVariant(result.status, result.evaluation_status)}>{t(statusLabel(result.status, result.evaluation_status))}</Badge>
                     </div>
                     <div className="mt-3 text-3xl font-bold">{scoreText(result.total_score)}</div>
                     <div className="mt-2 text-xs text-muted-foreground">{formatDate(result.created_at)}</div>
@@ -498,8 +509,7 @@ export default function StudentTaskDetailPage() {
                       className="mt-4 w-full"
                       variant={activeResult?.id === result.id ? "default" : "outline"}
                       onClick={() => setActiveAttempt(result.attempt_number)}
-                    >
-                      Shu urinishni ko‘rish
+                    >{t("Shu urinishni ko‘rish")}
                     </Button>
                   </div>
                 ))}
@@ -507,17 +517,16 @@ export default function StudentTaskDetailPage() {
 
               {diff !== null ? (
                 <div className="rounded-xl border bg-muted/20 p-4 text-sm">
-                  <span className="font-medium">1-urinishdan 2-urinishga o‘zgarish:</span>{" "}
+                  <span className="font-medium">{t("1-urinishdan 2-urinishga o‘zgarish:")}</span>{" "}
                   <span className={diff >= 0 ? "font-bold text-green-700" : "font-bold text-destructive"}>
-                    {diff > 0 ? `+${diff}` : diff} ball
+                    {diff > 0 ? `+${diff}` : diff}{t("ball")}
                   </span>
                 </div>
               ) : null}
             </div>
 
             <Separator />
-            <div className="text-xs text-muted-foreground">
-              Eslatma: AI bahosi yordamchi baholash vositasi hisoblanadi. Yakuniy qarorni ustoz tekshirishi mumkin.
+            <div className="text-xs text-muted-foreground">{t("Eslatma: AI bahosi yordamchi baholash vositasi hisoblanadi. Yakuniy qarorni ustoz tekshirishi mumkin.")}
             </div>
           </CardContent>
         </Card>

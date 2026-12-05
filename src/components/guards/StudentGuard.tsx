@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/provider";
 
 import { ReactNode, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -12,6 +13,7 @@ type StudentGuardProps = {
 };
 
 export function StudentGuard({ children }: StudentGuardProps) {
+  const { t } = useI18n();
   const router = useRouter();
 
   const [student, setStudent] = useState<Student | null>(null);
@@ -44,7 +46,7 @@ export function StudentGuard({ children }: StudentGuardProps) {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p>Tekshirilmoqda...</p>
+        <p>{t("Tekshirilmoqda...")}</p>
       </div>
     );
   }

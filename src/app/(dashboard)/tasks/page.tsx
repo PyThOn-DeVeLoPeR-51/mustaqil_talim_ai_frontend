@@ -1,7 +1,9 @@
 "use client";
+import { useI18n, translateCurrentLocale } from "@/i18n/provider";
+import { useLatestRequest } from "@/lib/use-latest-request";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -184,9 +186,10 @@ function groupResultsByStudent(results: ResultRead[]) {
 }
 
 function StatusBadge({ status }: { status: string }) {
-  if (status === "evaluated") return <Badge>Baholandi</Badge>;
-  if (status === "failed") return <Badge variant="destructive">Xatolik</Badge>;
-  return <Badge variant="secondary">Kutilmoqda</Badge>;
+  const { t } = useI18n();
+  if (status === "evaluated") return <Badge>{t("Baholandi")}</Badge>;
+  if (status === "failed") return <Badge variant="destructive">{t("Xatolik")}</Badge>;
+  return <Badge variant="secondary">{t("Kutilmoqda")}</Badge>;
 }
 
 function SummaryCard({
@@ -200,13 +203,14 @@ function SummaryCard({
   hint: string;
   icon: React.ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <Card className="shadow-sm">
       <CardContent className="flex items-center justify-between gap-4 p-4">
         <div>
-          <p className="text-xs text-muted-foreground">{title}</p>
+          <p className="text-xs text-muted-foreground">{t(title)}</p>
           <div className="mt-1 text-2xl font-semibold tracking-tight">{value}</div>
-          <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t(hint)}</p>
         </div>
         <div className="rounded-2xl border bg-muted/30 p-3 text-muted-foreground">{icon}</div>
       </CardContent>
@@ -215,6 +219,7 @@ function SummaryCard({
 }
 
 export default function TasksPage() {
+  const { t } = useI18n();
   const [tasks, setTasks] = useState<TaskRead[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [results, setResults] = useState<ResultRead[]>([]);
@@ -325,28 +330,36 @@ export default function TasksPage() {
     hasValidWeek &&
     (mode === "optional" || !!referenceFile);
 
-  async function reload() {
-    try {
-      setLoading(true);
-      const [taskRows, studentRows, resultRows] = await Promise.all([
-        getTeacherTasks(),
-        getStudents(),
-        getTeacherResults(),
-      ]);
+  const beginRequest = useLatestRequest();
+  const fetchTasks = useCallback(() => {
+    const isCurrent = beginRequest();
+    return Promise.all([
+      getTeacherTasks(),
+      getStudents(),
+      getTeacherResults(),
+    ]).then(([taskRows, studentRows, resultRows]) => {
+      if (!isCurrent()) return;
       setTasks(taskRows || []);
       setStudents(studentRows || []);
       setResults(resultRows || []);
-    } catch (error) {
+    }).catch((error) => {
+      if (!isCurrent()) return;
       console.error(error);
-      toast.error("Topshiriqlarni yuklashda xatolik yuz berdi");
-    } finally {
-      setLoading(false);
-    }
+      toast.error(translateCurrentLocale("Topshiriqlarni yuklashda xatolik yuz berdi"));
+    }).finally(() => {
+      if (isCurrent()) setLoading(false);
+    });
+  }, [beginRequest]);
+
+  // A user-initiated refresh may update loading state before the network call.
+  async function reload() {
+    setLoading(true);
+    await fetchTasks();
   }
 
   useEffect(() => {
-    reload();
-  }, []);
+    void fetchTasks();
+  }, [fetchTasks]);
 
   function toggleCreateStudent(studentId: number) {
     setSelectedStudentIds((prev) =>
@@ -398,13 +411,13 @@ export default function TasksPage() {
         instruction_file: instructionFile,
       });
 
-      toast.success("Topshiriq yaratildi");
+      toast.success(t("Topshiriq yaratildi"));
       setOpen(false);
       resetCreateForm();
       await reload();
     } catch (error: unknown) {
       console.error(error);
-      toast.error(getApiErrorMessage(error, "Topshiriq yaratishda xatolik bor"));
+      toast.error(t(getApiErrorMessage(error, "Topshiriq yaratishda xatolik bor")));
     } finally {
       setSaving(false);
     }
@@ -441,13 +454,13 @@ export default function TasksPage() {
         is_active: editActive,
       });
       await assignStudentsToTask(editing.id, editAssignedIds);
-      toast.success("Topshiriq yangilandi");
+      toast.success(t("Topshiriq yangilandi"));
       setEditOpen(false);
       setEditing(null);
       await reload();
     } catch (error: unknown) {
       console.error(error);
-      toast.error(getApiErrorMessage(error, "Topshiriqni yangilashda xatolik"));
+      toast.error(t(getApiErrorMessage(error, "Topshiriqni yangilashda xatolik")));
     } finally {
       setSavingEdit(false);
     }
@@ -456,7 +469,7 @@ export default function TasksPage() {
   async function deleteTask(id: number) {
     try {
       await deleteTaskApi(id);
-      toast.success("Topshiriq o‘chirildi");
+      toast.success(t("Topshiriq o‘chirildi"));
       if (selectedTask?.id === id) {
         setDetailOpen(false);
         setSelectedTask(null);
@@ -464,7 +477,7 @@ export default function TasksPage() {
       await reload();
     } catch (error: unknown) {
       console.error(error);
-      toast.error(getApiErrorMessage(error, "Topshiriqni o‘chirishda xatolik"));
+      toast.error(t(getApiErrorMessage(error, "Topshiriqni o‘chirishda xatolik")));
     }
   }
 
@@ -484,44 +497,44 @@ export default function TasksPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Topshiriqlar"
-        subtitle="Topshiriqlar, biriktirilgan talabalar, AI urinishlar va natijalar bitta joyda."
+        title={t("Topshiriqlar")}
+        subtitle={t("Topshiriqlar, biriktirilgan talabalar, AI urinishlar va natijalar bitta joyda.")}
         right={
           <div className="flex gap-2">
             <Button variant="outline" onClick={reload} disabled={loading}>
               <RefreshCw className="mr-2 h-4 w-4" />
-              {loading ? "Yuklanmoqda..." : "Yangilash"}
+              {loading ? t("Yuklanmoqda...") : t("Yangilash")}
             </Button>
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
-                <Button>Topshiriq yaratish</Button>
+                <Button>{t("Topshiriq yaratish")}</Button>
               </DialogTrigger>
               <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
                 <DialogHeader>
-                  <DialogTitle>Yangi topshiriq</DialogTitle>
+                  <DialogTitle>{t("Yangi topshiriq")}</DialogTitle>
                 </DialogHeader>
 
                 <div className="space-y-4">
                   <div className="grid gap-2">
-                    <Label>Topshiriq nomi</Label>
+                    <Label>{t("Topshiriq nomi")}</Label>
                     <Input
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      placeholder="Masalan: Detal chizmasi"
+                      placeholder={t("Masalan: Detal chizmasi")}
                     />
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="grid gap-2 md:col-span-2">
-                      <Label>Mavzu</Label>
+                      <Label>{t("Mavzu")}</Label>
                       <Input
                         value={topic}
                         onChange={(e) => setTopic(e.target.value)}
-                        placeholder="Masalan: To‘g‘ri burchakli proyeksiyalar"
+                        placeholder={t("Masalan: To‘g‘ri burchakli proyeksiyalar")}
                       />
                     </div>
                     <div className="grid gap-2">
-                      <Label>Baholash bosqichi</Label>
+                      <Label>{t("Baholash bosqichi")}</Label>
                       <select
                         className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
                         value={assessmentStage}
@@ -529,13 +542,13 @@ export default function TasksPage() {
                           setAssessmentStage(e.target.value as AssessmentStage)
                         }
                       >
-                        <option value="pretest">Boshlang‘ich diagnostika</option>
-                        <option value="intermediate">Haftalik/oraliq</option>
-                        <option value="posttest">Yakuniy nazorat</option>
+                        <option value="pretest">{t("Boshlang‘ich diagnostika")}</option>
+                        <option value="intermediate">{t("Haftalik/oraliq")}</option>
+                        <option value="posttest">{t("Yakuniy nazorat")}</option>
                       </select>
                     </div>
                     <div className="grid gap-2">
-                      <Label>Hafta raqami</Label>
+                      <Label>{t("Hafta raqami")}</Label>
                       <Input
                         type="number"
                         min={1}
@@ -547,25 +560,22 @@ export default function TasksPage() {
                       />
                     </div>
                     <div className="grid gap-2 md:col-span-2">
-                      <Label>Akademik davr</Label>
+                      <Label>{t("Akademik davr")}</Label>
                       <Input
                         value={academicPeriod}
                         onChange={(e) => setAcademicPeriod(e.target.value)}
                         placeholder="2026-2027"
                       />
-                      <p className="text-xs text-muted-foreground">
-                        Ushbu ma’lumotlar Analytics chartlarida davr va hafta
-                        bo‘yicha dinamikani to‘g‘ri chiqaradi.
+                      <p className="text-xs text-muted-foreground">{t("Ushbu ma’lumotlar Analytics chartlarida davr va hafta bo‘yicha dinamikani to‘g‘ri chiqaradi.")}
                       </p>
                     </div>
                   </div>
 
                   <div className="grid gap-2">
                     <div className="flex items-center justify-between gap-2">
-                      <Label>Izoh</Label>
+                      <Label>{t("Izoh")}</Label>
                       <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium hover:bg-muted/50">
-                        <Paperclip className="h-4 w-4" />
-                        Fayl biriktirish
+                        <Paperclip className="h-4 w-4" />{t("Fayl biriktirish")}
                         <input
                           type="file"
                           accept=".pdf,.png,.jpg,.jpeg"
@@ -577,72 +587,66 @@ export default function TasksPage() {
                     <Textarea
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
-                      placeholder="Masalan: Shu detal qismlariga qarab detalning to‘liq chizmasini bajaring..."
+                      placeholder={t("Masalan: Shu detal qismlariga qarab detalning to‘liq chizmasini bajaring...")}
                     />
                     {instructionFile ? (
                       <div className="flex items-center justify-between gap-2 rounded-lg border bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
-                        <span className="truncate">Biriktirilgan fayl: {instructionFile.name}</span>
-                        <Button type="button" size="sm" variant="ghost" onClick={() => setInstructionFile(null)}>
-                          Olib tashlash
+                        <span className="truncate">{t("Biriktirilgan fayl:")} {" "} {instructionFile.name}</span>
+                        <Button type="button" size="sm" variant="ghost" onClick={() => setInstructionFile(null)}>{t("Olib tashlash")}
                         </Button>
                       </div>
                     ) : (
-                      <div className="text-xs text-muted-foreground">
-                        Ixtiyoriy: detal qismi, texnik topshiriq yoki ko‘rsatmani PDF/rasm ko‘rinishida biriktirishingiz mumkin.
+                      <div className="text-xs text-muted-foreground">{t("Ixtiyoriy: detal qismi, texnik topshiriq yoki ko‘rsatmani PDF/rasm ko‘rinishida biriktirishingiz mumkin.")}
                       </div>
                     )}
                   </div>
 
                   <div className="grid gap-2">
-                    <Label>Muddat</Label>
+                    <Label>{t("Muddat")}</Label>
                     <Input type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
                   </div>
 
                   <Tabs value={mode} onValueChange={(value) => setMode(value as TaskMode)}>
                     <TabsList>
-                      <TabsTrigger value="etalon">Etalon</TabsTrigger>
-                      <TabsTrigger value="optional">Ixtiyoriy</TabsTrigger>
+                      <TabsTrigger value="etalon">{t("Etalon")}</TabsTrigger>
+                      <TabsTrigger value="optional">{t("Ixtiyoriy")}</TabsTrigger>
                     </TabsList>
 
                     <TabsContent value="etalon" className="mt-3 space-y-3">
-                      <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">
-                        Etalon rejimda backend talaba chizmasini shu reference file bilan taqqoslaydi.
+                      <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">{t("Etalon rejimda backend talaba chizmasini shu reference file bilan taqqoslaydi.")}
                       </div>
                       <div className="grid gap-2">
-                        <Label>Etalon/reference chizma</Label>
+                        <Label>{t("Etalon/reference chizma")}</Label>
                         <Input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={(e) => setReferenceFile(e.target.files?.[0] || null)} />
                         {referenceFile ? (
-                          <div className="text-xs text-muted-foreground">Tanlandi: {referenceFile.name}</div>
+                          <div className="text-xs text-muted-foreground">{t("Tanlandi:")} {" "} {referenceFile.name}</div>
                         ) : (
-                          <div className="text-xs text-destructive">Etalon rejimda reference file majburiy.</div>
+                          <div className="text-xs text-destructive">{t("Etalon rejimda reference file majburiy.")}</div>
                         )}
                       </div>
                     </TabsContent>
 
                     <TabsContent value="optional" className="mt-3">
-                      <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">
-                        Ixtiyoriy rejimda reference file kerak emas. AI chizmani umumiy qoidalar bo‘yicha baholaydi.
+                      <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">{t("Ixtiyoriy rejimda reference file kerak emas. AI chizmani umumiy qoidalar bo‘yicha baholaydi.")}
                       </div>
                     </TabsContent>
                   </Tabs>
 
                   <div className="grid gap-2">
                     <div className="flex items-center justify-between">
-                      <Label>Talabalarga biriktirish</Label>
+                      <Label>{t("Talabalarga biriktirish")}</Label>
                       {students.length > 0 ? (
                         <Button
                           type="button"
                           size="sm"
                           variant="ghost"
                           onClick={() => setSelectedStudentIds(students.map((student) => student.id))}
-                        >
-                          Barchasini tanlash
+                        >{t("Barchasini tanlash")}
                         </Button>
                       ) : null}
                     </div>
                     {students.length === 0 ? (
-                      <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">
-                        Avval “Talabalar” bo‘limidan student yarating.
+                      <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">{t("Avval “Talabalar” bo‘limidan student yarating.")}
                       </div>
                     ) : (
                       <div className="max-h-52 space-y-2 overflow-y-auto rounded-xl border p-3">
@@ -665,11 +669,10 @@ export default function TasksPage() {
                 </div>
 
                 <DialogFooter>
-                  <Button variant="outline" onClick={() => setOpen(false)}>
-                    Bekor qilish
+                  <Button variant="outline" onClick={() => setOpen(false)}>{t("Bekor qilish")}
                   </Button>
                   <Button disabled={!canSave || saving} onClick={createTask}>
-                    {saving ? "Saqlanmoqda..." : "Saqlash"}
+                    {saving ? t("Saqlanmoqda...") : t("Saqlash")}
                   </Button>
                 </DialogFooter>
               </DialogContent>
@@ -680,27 +683,27 @@ export default function TasksPage() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
-          title="Topshiriqlar"
+          title={t("Topshiriqlar")}
           value={summary.total}
-          hint={`Faol: ${summary.active} • Nofaol: ${summary.inactive}`}
+          hint={t("Faol: {0} • Nofaol: {1}", summary.active, summary.inactive)}
           icon={<ClipboardList className="h-5 w-5" />}
         />
         <SummaryCard
-          title="Rejimlar"
+          title={t("Rejimlar")}
           value={`${summary.etalon}/${summary.optional}`}
-          hint="Etalon / Ixtiyoriy"
+          hint={t("Etalon / Ixtiyoriy")}
           icon={<FileText className="h-5 w-5" />}
         />
         <SummaryCard
-          title="Biriktirishlar"
+          title={t("Biriktirishlar")}
           value={summary.assignedSlots}
-          hint={`${students.length} ta talaba bazada bor`}
+          hint={t("{0} ta talaba bazada bor", students.length)}
           icon={<Users className="h-5 w-5" />}
         />
         <SummaryCard
-          title="AI natijalar"
+          title={t("AI natijalar")}
           value={summary.evaluated}
-          hint={`Urinishlar: ${summary.attempts} • O‘rtacha: ${summary.avg}/100`}
+          hint={t("Urinishlar: {0} • O‘rtacha: {1}/100", summary.attempts, summary.avg)}
           icon={<CheckCircle2 className="h-5 w-5" />}
         />
       </div>
@@ -709,13 +712,13 @@ export default function TasksPage() {
         <CardContent className="space-y-4 pt-6">
           <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
             <div>
-              <div className="text-sm font-medium">Filtr va qidiruv</div>
-              <div className="text-xs text-muted-foreground">Topshiriq, talaba ismi, ID yoki rejim bo‘yicha qidiring.</div>
+              <div className="text-sm font-medium">{t("Filtr va qidiruv")}</div>
+              <div className="text-xs text-muted-foreground">{t("Topshiriq, talaba ismi, ID yoki rejim bo‘yicha qidiring.")}</div>
             </div>
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Masalan: etalon, detal, Aliyev, Task ID..."
+              placeholder={t("Masalan: etalon, detal, Aliyev, Task ID...")}
               className="xl:max-w-lg"
             />
           </div>
@@ -734,7 +737,7 @@ export default function TasksPage() {
                 variant={filter === key ? "default" : "outline"}
                 onClick={() => setFilter(key)}
               >
-                {label}
+                {t(label)}
               </Button>
             ))}
           </div>
@@ -744,30 +747,30 @@ export default function TasksPage() {
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Topshiriqni tahrirlash</DialogTitle>
+            <DialogTitle>{t("Topshiriqni tahrirlash")}</DialogTitle>
           </DialogHeader>
 
           <div className="grid gap-4 py-2">
             <div className="grid gap-2">
-              <Label>Topshiriq nomi</Label>
+              <Label>{t("Topshiriq nomi")}</Label>
               <Input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} />
             </div>
 
             <div className="grid gap-2">
-              <Label>Izoh</Label>
+              <Label>{t("Izoh")}</Label>
               <Textarea value={editDescription} onChange={(e) => setEditDescription(e.target.value)} />
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
               <div className="grid gap-2 md:col-span-2">
-                <Label>Mavzu</Label>
+                <Label>{t("Mavzu")}</Label>
                 <Input
                   value={editTopic}
                   onChange={(e) => setEditTopic(e.target.value)}
                 />
               </div>
               <div className="grid gap-2">
-                <Label>Baholash bosqichi</Label>
+                <Label>{t("Baholash bosqichi")}</Label>
                 <select
                   className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
                   value={editAssessmentStage}
@@ -775,13 +778,13 @@ export default function TasksPage() {
                     setEditAssessmentStage(e.target.value as AssessmentStage)
                   }
                 >
-                  <option value="pretest">Boshlang‘ich diagnostika</option>
-                  <option value="intermediate">Haftalik/oraliq</option>
-                  <option value="posttest">Yakuniy nazorat</option>
+                  <option value="pretest">{t("Boshlang‘ich diagnostika")}</option>
+                  <option value="intermediate">{t("Haftalik/oraliq")}</option>
+                  <option value="posttest">{t("Yakuniy nazorat")}</option>
                 </select>
               </div>
               <div className="grid gap-2">
-                <Label>Hafta raqami</Label>
+                <Label>{t("Hafta raqami")}</Label>
                 <Input
                   type="number"
                   min={1}
@@ -792,7 +795,7 @@ export default function TasksPage() {
                 />
               </div>
               <div className="grid gap-2 md:col-span-2">
-                <Label>Akademik davr</Label>
+                <Label>{t("Akademik davr")}</Label>
                 <Input
                   value={editAcademicPeriod}
                   onChange={(e) => setEditAcademicPeriod(e.target.value)}
@@ -801,20 +804,18 @@ export default function TasksPage() {
             </div>
 
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={editActive} onChange={(e) => setEditActive(e.target.checked)} />
-              Topshiriq faol
+              <input type="checkbox" checked={editActive} onChange={(e) => setEditActive(e.target.checked)} />{t("Topshiriq faol")}
             </label>
 
             <div className="grid gap-2">
               <div className="flex items-center justify-between">
-                <Label>Biriktirilgan talabalar</Label>
+                <Label>{t("Biriktirilgan talabalar")}</Label>
                 <Button
                   type="button"
                   size="sm"
                   variant="ghost"
                   onClick={() => setEditAssignedIds(students.map((student) => student.id))}
-                >
-                  Barchasini tanlash
+                >{t("Barchasini tanlash")}
                 </Button>
               </div>
               <div className="max-h-52 space-y-2 overflow-y-auto rounded-xl border p-3">
@@ -836,9 +837,9 @@ export default function TasksPage() {
           </div>
 
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setEditOpen(false)}>Bekor</Button>
+            <Button variant="outline" onClick={() => setEditOpen(false)}>{t("Bekor")}</Button>
             <Button onClick={saveEdit} disabled={editTitle.trim().length < 3 || savingEdit}>
-              {savingEdit ? "Saqlanmoqda..." : "Saqlash"}
+              {savingEdit ? t("Saqlanmoqda...") : t("Saqlash")}
             </Button>
           </div>
         </DialogContent>
@@ -847,7 +848,7 @@ export default function TasksPage() {
       <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
         <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-6xl">
           <DialogHeader>
-            <DialogTitle>{selectedTask?.title || "Topshiriq tafsiloti"}</DialogTitle>
+            <DialogTitle>{selectedTask?.title || t("Topshiriq tafsiloti")}</DialogTitle>
           </DialogHeader>
 
           {selectedTask && selectedTaskStats ? (
@@ -856,35 +857,34 @@ export default function TasksPage() {
                 <Card className="lg:col-span-2">
                   <CardContent className="space-y-3 p-4">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant={modeBadgeVariant(selectedTask.mode)}>{modeLabel(selectedTask.mode)}</Badge>
+                      <Badge variant={modeBadgeVariant(selectedTask.mode)}>{t(modeLabel(selectedTask.mode))}</Badge>
                       <Badge variant={selectedTask.is_active ? "outline" : "destructive"}>
-                        {selectedTask.is_active ? "Faol" : "Nofaol"}
+                        {selectedTask.is_active ? t("Faol") : t("Nofaol")}
                       </Badge>
-                      <Badge variant="secondary">Task ID: {selectedTask.id}</Badge>
+                      <Badge variant="secondary">{t("Task ID:")} {" "} {selectedTask.id}</Badge>
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      {selectedTask.description || "Izoh kiritilmagan."}
+                      {selectedTask.description || t("Izoh kiritilmagan.")}
                     </p>
                     {selectedTask.instruction_file_url || selectedTask.instruction_file_path ? (
                       <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-muted/20 p-3 text-sm">
                         <Paperclip className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-muted-foreground">Izohga biriktirilgan fayl:</span>
+                        <span className="text-muted-foreground">{t("Izohga biriktirilgan fayl:")}</span>
                         <Button asChild size="sm" variant="outline">
-                          <a href={getFileUrl(selectedTask.instruction_file_url ?? selectedTask.instruction_file_path) || "#"} target="_blank" rel="noreferrer">
-                            Faylni ochish
+                          <a href={getFileUrl(selectedTask.instruction_file_url ?? selectedTask.instruction_file_path) || "#"} target="_blank" rel="noreferrer">{t("Faylni ochish")}
                           </a>
                         </Button>
                       </div>
                     ) : null}
                     <div className="grid gap-2 text-sm md:grid-cols-2">
                       <div>
-                        <span className="text-muted-foreground">Yaratildi: </span>
+                        <span className="text-muted-foreground">{t("Yaratildi:")} {" "} </span>
                         {formatDate(selectedTask.created_at)}
                       </div>
                       <div>
-                        <span className="text-muted-foreground">Muddat: </span>
+                        <span className="text-muted-foreground">{t("Muddat:")} {" "} </span>
                         <span className={formatDeadline(selectedTask.deadline).overdue ? "text-destructive" : ""}>
-                          {formatDeadline(selectedTask.deadline).label}
+                          {t(formatDeadline(selectedTask.deadline).label)}
                         </span>
                       </div>
                     </div>
@@ -894,17 +894,17 @@ export default function TasksPage() {
                 <Card>
                   <CardContent className="space-y-3 p-4">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">Yuborgan talabalar</span>
+                      <span className="text-muted-foreground">{t("Yuborgan talabalar")}</span>
                       <span className="font-medium">{selectedTaskStats.submittedStudents}/{selectedTaskStats.assignedCount}</span>
                     </div>
                     <Progress value={Math.min(selectedTaskStats.progress, 100)} />
                     <div className="grid grid-cols-2 gap-2 text-sm">
                       <div className="rounded-lg border p-2">
-                        <div className="text-xs text-muted-foreground">Eng yaxshi</div>
+                        <div className="text-xs text-muted-foreground">{t("Eng yaxshi")}</div>
                         <div className="font-semibold">{scoreText(selectedTaskStats.bestScore)}</div>
                       </div>
                       <div className="rounded-lg border p-2">
-                        <div className="text-xs text-muted-foreground">O‘rtacha</div>
+                        <div className="text-xs text-muted-foreground">{t("O‘rtacha")}</div>
                         <div className="font-semibold">{scoreText(selectedTaskStats.avgScore)}</div>
                       </div>
                     </div>
@@ -914,21 +914,20 @@ export default function TasksPage() {
 
               <Tabs defaultValue="students">
                 <TabsList className="flex flex-wrap">
-                  <TabsTrigger value="students">Talabalar</TabsTrigger>
-                  <TabsTrigger value="results">Natijalar</TabsTrigger>
-                  <TabsTrigger value="reference">Reference</TabsTrigger>
-                  <TabsTrigger value="instruction">Izoh fayli</TabsTrigger>
+                  <TabsTrigger value="students">{t("Talabalar")}</TabsTrigger>
+                  <TabsTrigger value="results">{t("Natijalar")}</TabsTrigger>
+                  <TabsTrigger value="reference">{t("Reference")}</TabsTrigger>
+                  <TabsTrigger value="instruction">{t("Izoh fayli")}</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="students" className="mt-4">
                   <Card>
                     <CardHeader>
-                      <CardTitle className="text-base">Biriktirilgan talabalar</CardTitle>
+                      <CardTitle className="text-base">{t("Biriktirilgan talabalar")}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
                       {(selectedTask.assigned_student_ids || []).length === 0 ? (
-                        <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">
-                          Bu topshiriqqa hali talaba biriktirilmagan.
+                        <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">{t("Bu topshiriqqa hali talaba biriktirilmagan.")}
                         </div>
                       ) : (
                         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -938,11 +937,11 @@ export default function TasksPage() {
                             return (
                               <div key={studentId} className="rounded-xl border p-4">
                                 <div className="font-medium">{student?.full_name || `Student #${studentId}`}</div>
-                                <div className="mt-1 text-xs text-muted-foreground">{student?.login || "login topilmadi"}</div>
+                                <div className="mt-1 text-xs text-muted-foreground">{student?.login || t("login topilmadi")}</div>
                                 <div className="mt-3 flex flex-wrap gap-2">
-                                  <Badge variant="secondary">{group?.attempts || 0}/2 urinish</Badge>
-                                  <Badge variant="outline">Eng yaxshi: {scoreText(group?.bestScore ?? null)}</Badge>
-                                  {group?.status ? <StatusBadge status={group.status} /> : <Badge variant="secondary">Yuborilmagan</Badge>}
+                                  <Badge variant="secondary">{group?.attempts || 0}{t("/2 urinish")}</Badge>
+                                  <Badge variant="outline">{t("Eng yaxshi:")} {" "} {scoreText(group?.bestScore ?? null)}</Badge>
+                                  {group?.status ? <StatusBadge status={group.status} /> : <Badge variant="secondary">{t("Yuborilmagan")}</Badge>}
                                 </div>
                               </div>
                             );
@@ -956,26 +955,25 @@ export default function TasksPage() {
                 <TabsContent value="results" className="mt-4">
                   <Card>
                     <CardHeader className="flex flex-row items-center justify-between">
-                      <CardTitle className="text-base">AI natijalar</CardTitle>
+                      <CardTitle className="text-base">{t("AI natijalar")}</CardTitle>
                       <Button asChild size="sm" variant="outline">
-                        <Link href={`/submissions?task=${selectedTask.id}`}>Natijalar sahifasiga o‘tish</Link>
+                        <Link href={`/submissions?task=${selectedTask.id}`}>{t("Natijalar sahifasiga o‘tish")}</Link>
                       </Button>
                     </CardHeader>
                     <CardContent>
                       {selectedTaskResults.length === 0 ? (
-                        <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">
-                          Hali hech kim ushbu topshiriq bo‘yicha chizma yubormagan.
+                        <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">{t("Hali hech kim ushbu topshiriq bo‘yicha chizma yubormagan.")}
                         </div>
                       ) : (
                         <div className="overflow-x-auto">
                           <table className="w-full min-w-[850px] text-sm">
                             <thead className="border-b text-left text-muted-foreground">
                               <tr>
-                                <th className="py-3 pr-4">Talaba</th>
-                                <th className="py-3 pr-4">Urinish</th>
-                                <th className="py-3 pr-4">Status</th>
-                                <th className="py-3 pr-4">Ball</th>
-                                <th className="py-3 pr-4">Sana</th>
+                                <th className="py-3 pr-4">{t("Talaba")}</th>
+                                <th className="py-3 pr-4">{t("Urinish")}</th>
+                                <th className="py-3 pr-4">{t("Status")}</th>
+                                <th className="py-3 pr-4">{t("Ball")}</th>
+                                <th className="py-3 pr-4">{t("Sana")}</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -1005,7 +1003,7 @@ export default function TasksPage() {
                 <TabsContent value="instruction" className="mt-4">
                   <Card>
                     <CardHeader>
-                      <CardTitle className="text-base">Izohga biriktirilgan fayl</CardTitle>
+                      <CardTitle className="text-base">{t("Izohga biriktirilgan fayl")}</CardTitle>
                     </CardHeader>
                     <CardContent>
                       {selectedTask.instruction_file_url || selectedTask.instruction_file_path ? (() => {
@@ -1015,8 +1013,7 @@ export default function TasksPage() {
                         return (
                           <div className="space-y-4">
                             <Button asChild variant="outline">
-                              <a href={instructionUrl || "#"} target="_blank" rel="noreferrer">
-                                Izoh faylini ochish
+                              <a href={instructionUrl || "#"} target="_blank" rel="noreferrer">{t("Izoh faylini ochish")}
                               </a>
                             </Button>
                             {isPdf ? (
@@ -1025,19 +1022,17 @@ export default function TasksPage() {
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
                                 src={instructionUrl || ""}
-                                alt="Izoh fayli"
+                                alt={t("Izoh fayli")}
                                 className="max-h-[520px] w-full rounded-xl border object-contain"
                               />
                             ) : (
-                              <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">
-                                Fayl preview uchun qo‘llab-quvvatlanmadi. “Izoh faylini ochish” tugmasi orqali ko‘ring.
+                              <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">{t("Fayl preview uchun qo‘llab-quvvatlanmadi. “Izoh faylini ochish” tugmasi orqali ko‘ring.")}
                               </div>
                             )}
                           </div>
                         );
                       })() : (
-                        <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">
-                          Bu topshiriqda izohga biriktirilgan qo‘shimcha fayl yo‘q.
+                        <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">{t("Bu topshiriqda izohga biriktirilgan qo‘shimcha fayl yo‘q.")}
                         </div>
                       )}
                     </CardContent>
@@ -1047,7 +1042,7 @@ export default function TasksPage() {
                 <TabsContent value="reference" className="mt-4">
                   <Card>
                     <CardHeader>
-                      <CardTitle className="text-base">Reference fayl</CardTitle>
+                      <CardTitle className="text-base">{t("Reference fayl")}</CardTitle>
                     </CardHeader>
                     <CardContent>
                       {selectedTask.reference_file_url || selectedTask.reference_file_path ? (
@@ -1058,8 +1053,7 @@ export default function TasksPage() {
                             <div className="space-y-4">
                               <div className="flex flex-wrap items-center gap-2">
                                 <Button asChild variant="outline">
-                                  <a href={referenceUrl || "#"} target="_blank" rel="noreferrer">
-                                    Reference faylni ochish
+                                  <a href={referenceUrl || "#"} target="_blank" rel="noreferrer">{t("Reference faylni ochish")}
                                   </a>
                                 </Button>
                                 <span className="break-all text-xs text-muted-foreground">
@@ -1071,26 +1065,24 @@ export default function TasksPage() {
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img
                                   src={referenceUrl}
-                                  alt="Reference"
+                                  alt={t("Reference")}
                                   className="max-h-[620px] w-full rounded-xl border bg-white object-contain"
                                 />
                               ) : referenceUrl && isPdfUrl(referenceUrl) ? (
                                 <iframe
                                   src={referenceUrl}
-                                  title="Reference PDF"
+                                  title={t("Reference PDF")}
                                   className="h-[620px] w-full rounded-xl border bg-white"
                                 />
                               ) : (
-                                <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">
-                                  Reference fayl preview qilib bo‘lmadi. Yuqoridagi “Reference faylni ochish” tugmasi orqali ko‘ring.
+                                <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">{t("Reference fayl preview qilib bo‘lmadi. Yuqoridagi “Reference faylni ochish” tugmasi orqali ko‘ring.")}
                                 </div>
                               )}
                             </div>
                           );
                         })()
                       ) : (
-                        <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">
-                          Bu topshiriqda reference fayl yo‘q. Ixtiyoriy rejim uchun bu normal holat.
+                        <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">{t("Bu topshiriqda reference fayl yo‘q. Ixtiyoriy rejim uchun bu normal holat.")}
                         </div>
                       )}
                     </CardContent>
@@ -1104,14 +1096,13 @@ export default function TasksPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Topshiriqlar ro‘yxati</CardTitle>
+          <CardTitle className="text-base">{t("Topshiriqlar ro‘yxati")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {loading ? (
-            <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">Yuklanmoqda...</div>
+            <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">{t("Yuklanmoqda...")}</div>
           ) : filteredTasks.length === 0 ? (
-            <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">
-              Hozircha topshiriq yo‘q yoki filtr bo‘yicha topilmadi.
+            <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">{t("Hozircha topshiriq yo‘q yoki filtr bo‘yicha topilmadi.")}
             </div>
           ) : (
             <div className="grid gap-4">
@@ -1127,59 +1118,58 @@ export default function TasksPage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="truncate text-lg font-semibold">{task.title}</h3>
-                          <Badge variant={modeBadgeVariant(task.mode)}>{modeLabel(task.mode)}</Badge>
-                          <Badge variant={task.is_active ? "outline" : "destructive"}>{task.is_active ? "Faol" : "Nofaol"}</Badge>
-                          <Badge variant="secondary">Task ID: {task.id}</Badge>
+                          <Badge variant={modeBadgeVariant(task.mode)}>{t(modeLabel(task.mode))}</Badge>
+                          <Badge variant={task.is_active ? "outline" : "destructive"}>{task.is_active ? t("Faol") : t("Nofaol")}</Badge>
+                          <Badge variant="secondary">{t("Task ID:")} {" "} {task.id}</Badge>
                         </div>
 
                         <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
-                          {task.description || "Izoh yo‘q"}
+                          {task.description || t("Izoh yo‘q")}
                         </p>
 
                         <div className="mt-3 grid gap-2 text-sm md:grid-cols-3">
                           <div className="rounded-xl border bg-muted/10 p-3">
-                            <div className="text-xs text-muted-foreground">Talabalar</div>
-                            <div className="font-semibold">{assignedCount} ta biriktirilgan</div>
+                            <div className="text-xs text-muted-foreground">{t("Talabalar")}</div>
+                            <div className="font-semibold">{t("{0} ta biriktirilgan", assignedCount)}</div>
                           </div>
                           <div className="rounded-xl border bg-muted/10 p-3">
-                            <div className="text-xs text-muted-foreground">Urinishlar</div>
-                            <div className="font-semibold">{stats.evaluated}/{stats.attempts} baholangan</div>
+                            <div className="text-xs text-muted-foreground">{t("Urinishlar")}</div>
+                            <div className="font-semibold">{t("{0}/{1} baholangan", stats.evaluated, stats.attempts)}</div>
                           </div>
                           <div className="rounded-xl border bg-muted/10 p-3">
-                            <div className="text-xs text-muted-foreground">Eng yaxshi ball</div>
+                            <div className="text-xs text-muted-foreground">{t("Eng yaxshi ball")}</div>
                             <div className="font-semibold">{scoreText(stats.bestScore)}</div>
                           </div>
                         </div>
 
                         <div className="mt-3 space-y-2">
                           <div className="flex items-center justify-between text-xs text-muted-foreground">
-                            <span>Yuborgan talabalar progressi</span>
+                            <span>{t("Yuborgan talabalar progressi")}</span>
                             <span>{stats.submittedStudents}/{assignedCount}</span>
                           </div>
                           <Progress value={Math.min(stats.progress, 100)} />
                         </div>
 
                         <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
-                          <span>Yaratildi: {formatDate(task.created_at)}</span>
-                          <span>Mavzu: {task.topic || "—"}</span>
-                          <span>Davr: {task.academic_period || "—"}</span>
+                          <span>{t("Yaratildi:")} {" "} {formatDate(task.created_at)}</span>
+                          <span>{t("Mavzu:")} {" "} {task.topic || "—"}</span>
+                          <span>{t("Davr:")} {" "} {task.academic_period || "—"}</span>
                           <span>
-                            {assessmentStageLabel(task.assessment_stage)}
-                            {task.week_number ? ` • ${task.week_number}-hafta` : ""}
+                            {t(assessmentStageLabel(task.assessment_stage))}
+                            {task.week_number ? t(" • {0}-hafta", task.week_number) : ""}
                           </span>
                           <span>•</span>
-                          <span className={deadlineInfo.overdue ? "font-medium text-destructive" : ""}>Muddat: {deadlineInfo.label}</span>
+                          <span className={deadlineInfo.overdue ? "font-medium text-destructive" : ""}>{t("Muddat:")} {" "} {t(deadlineInfo.label)}</span>
                           {stats.latestDate ? (
                             <>
                               <span>•</span>
-                              <span>Oxirgi submission: {formatDate(stats.latestDate)}</span>
+                              <span>{t("Oxirgi submission:")} {" "} {formatDate(stats.latestDate)}</span>
                             </>
                           ) : null}
                           {fileUrl ? (
                             <>
                               <span>•</span>
-                              <a className="font-medium text-blue-600 hover:underline" href={fileUrl} target="_blank" rel="noreferrer">
-                                Reference file
+                              <a className="font-medium text-blue-600 hover:underline" href={fileUrl} target="_blank" rel="noreferrer">{t("Reference file")}
                               </a>
                             </>
                           ) : null}
@@ -1188,30 +1178,26 @@ export default function TasksPage() {
 
                       <div className="flex flex-wrap gap-2 xl:justify-end">
                         <Button size="sm" variant="outline" onClick={() => openDetail(task)}>
-                          <Eye className="mr-2 h-4 w-4" />
-                          Batafsil
+                          <Eye className="mr-2 h-4 w-4" />{t("Batafsil")}
                         </Button>
                         <Button size="sm" variant="outline" onClick={() => openEdit(task)}>
-                          <Pencil className="mr-2 h-4 w-4" />
-                          Tahrirlash
+                          <Pencil className="mr-2 h-4 w-4" />{t("Tahrirlash")}
                         </Button>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button size="sm" variant="destructive">
-                              <Trash2 className="mr-2 h-4 w-4" />
-                              O‘chirish
+                              <Trash2 className="mr-2 h-4 w-4" />{t("O‘chirish")}
                             </Button>
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
-                              <AlertDialogTitle>Topshiriqni o‘chirmoqchimisiz?</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                Bu amal qaytarilmaydi. Shu topshiriqqa tegishli submission va natijalar ham o‘chiriladi.
+                              <AlertDialogTitle>{t("Topshiriqni o‘chirmoqchimisiz?")}</AlertDialogTitle>
+                              <AlertDialogDescription>{t("Bu amal qaytarilmaydi. Shu topshiriqqa tegishli submission va natijalar ham o‘chiriladi.")}
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
-                              <AlertDialogCancel>Bekor</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => deleteTask(task.id)}>Ha, o‘chirish</AlertDialogAction>
+                              <AlertDialogCancel>{t("Bekor")}</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => deleteTask(task.id)}>{t("Ha, o‘chirish")}</AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
@@ -1221,8 +1207,7 @@ export default function TasksPage() {
                     {(stats.failed > 0 || stats.pending > 0) ? (
                       <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
                         <AlertCircle className="mt-0.5 h-4 w-4" />
-                        <div>
-                          Ushbu topshiriqda {stats.pending} ta kutilayotgan va {stats.failed} ta xatolik holati bor.
+                        <div>{t("Ushbu topshiriqda {0} ta kutilayotgan va {1} ta xatolik holati bor.", stats.pending, stats.failed)}
                         </div>
                       </div>
                     ) : null}

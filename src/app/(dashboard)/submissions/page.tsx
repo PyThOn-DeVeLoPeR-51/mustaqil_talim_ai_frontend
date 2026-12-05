@@ -1,6 +1,8 @@
 "use client";
+import { useI18n, translateCurrentLocale } from "@/i18n/provider";
+import { useLatestRequest } from "@/lib/use-latest-request";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { getTeacherResults } from "@/api/results";
@@ -106,31 +108,33 @@ function getScoreDiff(a1: ResultRead | null, a2: ResultRead | null) {
 }
 
 function AttemptSummary({ label, attempt }: { label: string; attempt: ResultRead | null }) {
+  const { t } = useI18n();
   return (
     <div className="rounded-xl border bg-muted/20 p-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="font-medium">{label}</div>
+        <div className="font-medium">{t(label)}</div>
         {attempt ? (
-          <Badge variant={statusVariant(attempt.status, attempt.evaluation_status)}>{statusLabel(attempt.status, attempt.evaluation_status)}</Badge>
+          <Badge variant={statusVariant(attempt.status, attempt.evaluation_status)}>{t(statusLabel(attempt.status, attempt.evaluation_status))}</Badge>
         ) : (
-          <Badge variant="secondary">Topshirilmagan</Badge>
+          <Badge variant="secondary">{t("Topshirilmagan")}</Badge>
         )}
       </div>
       <div className="mt-2 text-2xl font-bold">{attempt ? scoreText(attempt.total_score) : "—"}<span className="text-sm font-normal text-muted-foreground">/100</span></div>
-      <div className="mt-1 text-xs text-muted-foreground">{attempt ? formatDate(attempt.created_at) : "Hali mavjud emas"}</div>
+      <div className="mt-1 text-xs text-muted-foreground">{attempt ? formatDate(attempt.created_at) : t("Hali mavjud emas")}</div>
     </div>
   );
 }
 
 function AttemptDetail({ attempt, attemptNumber }: { attempt: ResultRead; attemptNumber: number }) {
+  const { t } = useI18n();
   return (
     <div className="mt-4 space-y-4">
       <div className="flex flex-wrap gap-2">
-        <Badge variant="outline">{modeLabel(attempt.mode)}</Badge>
-        <Badge variant="secondary">Urinish: {attemptNumber}/2</Badge>
-        <Badge variant={statusVariant(attempt.status, attempt.evaluation_status)}>{statusLabel(attempt.status, attempt.evaluation_status)}</Badge>
-        <Badge variant="outline">Ball: {scoreText(attempt.total_score)}/100</Badge>
-        <Badge variant="outline">Sana: {formatDate(attempt.created_at)}</Badge>
+        <Badge variant="outline">{t(modeLabel(attempt.mode))}</Badge>
+        <Badge variant="secondary">{t("Urinish:")} {" "} {attemptNumber}/2</Badge>
+        <Badge variant={statusVariant(attempt.status, attempt.evaluation_status)}>{t(statusLabel(attempt.status, attempt.evaluation_status))}</Badge>
+        <Badge variant="outline">{t("Ball:")} {" "} {scoreText(attempt.total_score)}/100</Badge>
+        <Badge variant="outline">{t("Sana:")} {" "} {formatDate(attempt.created_at)}</Badge>
       </div>
 
       <DrawingAiResultDiagnostics result={attempt} showReferencePreview={false} />
@@ -139,28 +143,37 @@ function AttemptDetail({ attempt, attemptNumber }: { attempt: ResultRead; attemp
 }
 
 export default function SubmissionsPage() {
+  const { t } = useI18n();
   const [results, setResults] = useState<ResultRead[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<FilterStatus>("all");
   const [modeFilter, setModeFilter] = useState<FilterMode>("all");
 
-  async function reload() {
-    try {
-      setLoading(true);
-      const rows = await getTeacherResults();
+  const beginRequest = useLatestRequest();
+  const fetchResults = useCallback(() => {
+    const isCurrent = beginRequest();
+    return getTeacherResults().then((rows) => {
+      if (!isCurrent()) return;
       setResults(rows);
-    } catch (error) {
+    }).catch((error) => {
+      if (!isCurrent()) return;
       console.error(error);
-      toast.error("Natijalarni yuklashda xatolik");
-    } finally {
-      setLoading(false);
-    }
+      toast.error(translateCurrentLocale("Natijalarni yuklashda xatolik"));
+    }).finally(() => {
+      if (isCurrent()) setLoading(false);
+    });
+  }, [beginRequest]);
+
+  // A user-initiated refresh may update loading state before the network call.
+  async function reload() {
+    setLoading(true);
+    await fetchResults();
   }
 
   useEffect(() => {
-    reload();
-  }, []);
+    void fetchResults();
+  }, [fetchResults]);
 
   const grouped: GroupedRow[] = useMemo(() => {
     const map = new Map<string, GroupedRow>();
@@ -285,15 +298,13 @@ export default function SubmissionsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Natijalar"
-        subtitle="AI baholagan topshiriqlar, 1–2 urinish farqi, overlay va mezonlar jadvali."
+        title={t("Natijalar")}
+        subtitle={t("AI baholagan topshiriqlar, 1–2 urinish farqi, overlay va mezonlar jadvali.")}
         right={
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={reload} disabled={loading}>
-              Yangilash
+            <Button variant="outline" onClick={reload} disabled={loading}>{t("Yangilash")}
             </Button>
-            <Button variant="outline" onClick={exportCSV} disabled={results.length === 0}>
-              Export CSV
+            <Button variant="outline" onClick={exportCSV} disabled={results.length === 0}>{t("Export CSV")}
             </Button>
           </div>
         }
@@ -302,31 +313,31 @@ export default function SubmissionsPage() {
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
         <Card>
           <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">Jami urinishlar</div>
+            <div className="text-xs text-muted-foreground">{t("Jami urinishlar")}</div>
             <div className="mt-1 text-2xl font-bold">{stats.total}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">Talaba + topshiriq</div>
+            <div className="text-xs text-muted-foreground">{t("Talaba + topshiriq")}</div>
             <div className="mt-1 text-2xl font-bold">{stats.grouped}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">Baholandi</div>
+            <div className="text-xs text-muted-foreground">{t("Baholandi")}</div>
             <div className="mt-1 text-2xl font-bold">{stats.evaluated}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">Xatolik/kutilmoqda</div>
+            <div className="text-xs text-muted-foreground">{t("Xatolik/kutilmoqda")}</div>
             <div className="mt-1 text-2xl font-bold">{stats.failed + stats.pending}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">O‘rtacha ball</div>
+            <div className="text-xs text-muted-foreground">{t("O‘rtacha ball")}</div>
             <div className="mt-1 text-2xl font-bold">{stats.avgScore ?? "—"}</div>
           </CardContent>
         </Card>
@@ -334,37 +345,30 @@ export default function SubmissionsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Filtrlar</CardTitle>
+          <CardTitle className="text-base">{t("Filtrlar")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Talaba, topshiriq yoki ID bo‘yicha qidirish..."
+            placeholder={t("Talaba, topshiriq yoki ID bo‘yicha qidirish...")}
           />
 
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant={statusFilter === "all" ? "default" : "outline"} onClick={() => setStatusFilter("all")}>
-              Barchasi
+            <Button size="sm" variant={statusFilter === "all" ? "default" : "outline"} onClick={() => setStatusFilter("all")}>{t("Barchasi")}
             </Button>
-            <Button size="sm" variant={statusFilter === "evaluated" ? "default" : "outline"} onClick={() => setStatusFilter("evaluated")}>
-              Baholangan
+            <Button size="sm" variant={statusFilter === "evaluated" ? "default" : "outline"} onClick={() => setStatusFilter("evaluated")}>{t("Baholangan")}
             </Button>
-            <Button size="sm" variant={statusFilter === "failed" ? "default" : "outline"} onClick={() => setStatusFilter("failed")}>
-              Xatolik
+            <Button size="sm" variant={statusFilter === "failed" ? "default" : "outline"} onClick={() => setStatusFilter("failed")}>{t("Xatolik")}
             </Button>
-            <Button size="sm" variant={statusFilter === "pending" ? "default" : "outline"} onClick={() => setStatusFilter("pending")}>
-              Kutilmoqda
+            <Button size="sm" variant={statusFilter === "pending" ? "default" : "outline"} onClick={() => setStatusFilter("pending")}>{t("Kutilmoqda")}
             </Button>
             <Separator orientation="vertical" className="mx-1 hidden h-8 md:block" />
-            <Button size="sm" variant={modeFilter === "all" ? "default" : "outline"} onClick={() => setModeFilter("all")}>
-              Har ikki rejim
+            <Button size="sm" variant={modeFilter === "all" ? "default" : "outline"} onClick={() => setModeFilter("all")}>{t("Har ikki rejim")}
             </Button>
-            <Button size="sm" variant={modeFilter === "etalon" ? "default" : "outline"} onClick={() => setModeFilter("etalon")}>
-              Etalon
+            <Button size="sm" variant={modeFilter === "etalon" ? "default" : "outline"} onClick={() => setModeFilter("etalon")}>{t("Etalon")}
             </Button>
-            <Button size="sm" variant={modeFilter === "optional" ? "default" : "outline"} onClick={() => setModeFilter("optional")}>
-              Ixtiyoriy
+            <Button size="sm" variant={modeFilter === "optional" ? "default" : "outline"} onClick={() => setModeFilter("optional")}>{t("Ixtiyoriy")}
             </Button>
           </div>
         </CardContent>
@@ -372,28 +376,27 @@ export default function SubmissionsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Submissions</CardTitle>
+          <CardTitle className="text-base">{t("Submissions")}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-hidden">
           {loading ? (
-            <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">Yuklanmoqda...</div>
+            <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">{t("Yuklanmoqda...")}</div>
           ) : filteredGroups.length === 0 ? (
-            <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">
-              Hozircha mos submission topilmadi.
+            <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">{t("Hozircha mos submission topilmadi.")}
             </div>
           ) : (
             <div className="w-full overflow-x-auto pb-2">
               <Table className="min-w-[1180px]">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="min-w-[170px]">Talaba</TableHead>
-                    <TableHead className="min-w-[230px]">Topshiriq</TableHead>
-                    <TableHead className="min-w-[95px]">Rejim</TableHead>
-                    <TableHead className="min-w-[110px]">Status</TableHead>
-                    <TableHead className="min-w-[95px]">Urinishlar</TableHead>
-                    <TableHead className="min-w-[150px]">Oxirgi sana</TableHead>
-                    <TableHead className="min-w-[280px] text-right">Ballar</TableHead>
-                    <TableHead className="min-w-[100px] text-right">Batafsil</TableHead>
+                    <TableHead className="min-w-[170px]">{t("Talaba")}</TableHead>
+                    <TableHead className="min-w-[230px]">{t("Topshiriq")}</TableHead>
+                    <TableHead className="min-w-[95px]">{t("Rejim")}</TableHead>
+                    <TableHead className="min-w-[110px]">{t("Status")}</TableHead>
+                    <TableHead className="min-w-[95px]">{t("Urinishlar")}</TableHead>
+                    <TableHead className="min-w-[150px]">{t("Oxirgi sana")}</TableHead>
+                    <TableHead className="min-w-[280px] text-right">{t("Ballar")}</TableHead>
+                    <TableHead className="min-w-[100px] text-right">{t("Batafsil")}</TableHead>
                   </TableRow>
                 </TableHeader>
 
@@ -409,21 +412,21 @@ export default function SubmissionsPage() {
                     return (
                       <TableRow key={group.key}>
                         <TableCell className="min-w-[170px] align-top font-medium">
-                          {first.student_full_name || `Talaba #${first.student_id}`}
+                          {first.student_full_name || t("Talaba #{0}", first.student_id)}
                           <div className="text-xs text-muted-foreground">ID: {first.student_id}</div>
                         </TableCell>
 
                         <TableCell className="min-w-[230px] align-top">
-                          {first.task_title || `Topshiriq #${first.task_id}`}
-                          <div className="text-xs text-muted-foreground">Task ID: {first.task_id}</div>
+                          {first.task_title || t("Topshiriq #{0}", first.task_id)}
+                          <div className="text-xs text-muted-foreground">{t("Task ID:")} {" "} {first.task_id}</div>
                         </TableCell>
 
                         <TableCell className="align-top">
-                          <Badge variant="outline">{modeLabel(last.mode)}</Badge>
+                          <Badge variant="outline">{t(modeLabel(last.mode))}</Badge>
                         </TableCell>
 
                         <TableCell className="align-top">
-                          <Badge variant={statusVariant(last.status, last.evaluation_status)}>{statusLabel(last.status, last.evaluation_status)}</Badge>
+                          <Badge variant={statusVariant(last.status, last.evaluation_status)}>{t(statusLabel(last.status, last.evaluation_status))}</Badge>
                         </TableCell>
 
                         <TableCell className="align-top">
@@ -438,9 +441,8 @@ export default function SubmissionsPage() {
                               <Badge variant="outline">1: {scoreText(a1?.total_score)}/100</Badge>
                               <Badge variant={a2 ? "default" : "secondary"}>2: {scoreText(a2?.total_score)}/100</Badge>
                             </div>
-                            <div className="text-xs text-muted-foreground">
-                              Eng yaxshi: {scoreText(bestScore)}/100
-                              {diff !== null ? ` • Farq: ${diff > 0 ? "+" : ""}${diff}` : ""}
+                            <div className="text-xs text-muted-foreground">{t("Eng yaxshi:")} {" "} {scoreText(bestScore)}/100
+                              {diff !== null ? t(" • Farq: {0}", `${diff > 0 ? "+" : ""}${diff}`) : ""}
                             </div>
                           </div>
                         </TableCell>
@@ -448,44 +450,41 @@ export default function SubmissionsPage() {
                         <TableCell className="align-top text-right">
                           <Dialog>
                             <DialogTrigger asChild>
-                              <Button size="sm" variant="outline">Ko‘rish</Button>
+                              <Button size="sm" variant="outline">{t("Ko‘rish")}</Button>
                             </DialogTrigger>
 
                             <DialogContent className="max-h-[88vh] max-w-6xl overflow-y-auto">
                               <DialogHeader>
-                                <DialogTitle>Submission tafsilotlari</DialogTitle>
+                                <DialogTitle>{t("Submission tafsilotlari")}</DialogTitle>
                               </DialogHeader>
 
                               <div className="space-y-4">
                                 <div className="rounded-xl border bg-muted/20 p-4 text-sm">
-                                  <div className="font-medium">{first.task_title || "Topshiriq"}</div>
-                                  <div className="mt-1 text-muted-foreground">
-                                    Talaba: <span className="font-medium text-foreground">{first.student_full_name || `#${first.student_id}`}</span>
+                                  <div className="font-medium">{first.task_title || t("Topshiriq")}</div>
+                                  <div className="mt-1 text-muted-foreground">{t("Talaba:")} {" "} <span className="font-medium text-foreground">{first.student_full_name || `#${first.student_id}`}</span>
                                   </div>
-                                  <div className="mt-1 text-muted-foreground">
-                                    Oxirgi status: <span className="font-medium text-foreground">{statusLabel(last.status, last.evaluation_status)}</span>
-                                    {" • "}Eng yaxshi ball: <span className="font-medium text-foreground">{scoreText(bestScore)}/100</span>
+                                  <div className="mt-1 text-muted-foreground">{t("Oxirgi status:")} {" "} <span className="font-medium text-foreground">{t(statusLabel(last.status, last.evaluation_status))}</span>
+                                    {" • "}{t("Eng yaxshi ball:")} {" "} <span className="font-medium text-foreground">{scoreText(bestScore)}/100</span>
                                   </div>
                                 </div>
 
                                 <div className="grid gap-3 md:grid-cols-3">
-                                  <AttemptSummary label="1-urinish" attempt={a1} />
-                                  <AttemptSummary label="2-urinish" attempt={a2} />
+                                  <AttemptSummary label={t("1-urinish")} attempt={a1} />
+                                  <AttemptSummary label={t("2-urinish")} attempt={a2} />
                                   <div className="rounded-xl border bg-muted/20 p-3">
-                                    <div className="font-medium">Farq</div>
+                                    <div className="font-medium">{t("Farq")}</div>
                                     <div className="mt-2 text-2xl font-bold">
                                       {diff === null ? "—" : `${diff > 0 ? "+" : ""}${diff}`}
                                     </div>
-                                    <div className="mt-1 text-xs text-muted-foreground">
-                                      2-urinish balli − 1-urinish balli
+                                    <div className="mt-1 text-xs text-muted-foreground">{t("2-urinish balli − 1-urinish balli")}
                                     </div>
                                   </div>
                                 </div>
 
                                 <Tabs defaultValue={a2 ? "a2" : "a1"}>
                                   <TabsList>
-                                    <TabsTrigger value="a1" disabled={!a1}>1-urinish</TabsTrigger>
-                                    <TabsTrigger value="a2" disabled={!a2}>2-urinish</TabsTrigger>
+                                    <TabsTrigger value="a1" disabled={!a1}>{t("1-urinish")}</TabsTrigger>
+                                    <TabsTrigger value="a2" disabled={!a2}>{t("2-urinish")}</TabsTrigger>
                                   </TabsList>
 
                                   {[a1, a2].map((attempt, index) => {
@@ -496,7 +495,7 @@ export default function SubmissionsPage() {
                                       return (
                                         <TabsContent key={value} value={value} className="mt-4">
                                           <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">
-                                            {attemptNumber}-urinish mavjud emas.
+                                            {attemptNumber}{t("-urinish mavjud emas.")}
                                           </div>
                                         </TabsContent>
                                       );

@@ -1,0 +1,3446 @@
+{
+  "% mos": {
+    "en": "% match",
+    "ru": "% совпадения"
+  },
+  "-hafta": {
+    "en": " week",
+    "ru": " неделя"
+  },
+  "-urinish": {
+    "en": " attempt",
+    "ru": " попытка"
+  },
+  "-urinish mavjud emas.": {
+    "en": " attempt is unavailable.",
+    "ru": " попытка отсутствует."
+  },
+  "-urinish ·": {
+    "en": " attempt ·",
+    "ru": " попытка ·"
+  },
+  ". Ikkinchi urinish mavjud topshiriqlarda o'rtacha o'zgarish": {
+    "en": ". Average change in assignments with a second attempt",
+    "ru": ". Среднее изменение по заданиям со второй попыткой"
+  },
+  "/2 urinish": {
+    "en": "/2 attempts",
+    "ru": "/2 попыток"
+  },
+  "/2 urinish • Deadline:": {
+    "en": "/2 attempts • Deadline:",
+    "ru": "/2 попыток • Срок:"
+  },
+  "/2 urinish • Oxirgi:": {
+    "en": "/2 attempts • Latest:",
+    "ru": "/2 попыток • Последняя:"
+  },
+  "/2 • Sana:": {
+    "en": "/2 • Date:",
+    "ru": "/2 • Дата:"
+  },
+  "1 dan 30 gacha bo'lgan soat miqdorini kiriting.": {
+    "en": "Enter a number of hours from 1 to 30.",
+    "ru": "Введите количество часов от 1 до 30."
+  },
+  "1 — juda past, 10 — juda yuqori.": {
+    "en": "1 — very low, 10 — very high.",
+    "ru": "1 — очень низкая, 10 — очень высокая."
+  },
+  "1-bosqich / 2-bosqich": {
+    "en": "Year 1 / Year 2",
+    "ru": "1-й курс / 2-й курс"
+  },
+  "1-hafta": {
+    "en": "Week 1",
+    "ru": "Неделя 1"
+  },
+  "1-urinish": {
+    "en": "Attempt 1",
+    "ru": "Попытка 1"
+  },
+  "1-urinishdan 2-urinishga o'zgarish:": {
+    "en": "Change from attempt 1 to attempt 2:",
+    "ru": "Изменение от первой ко второй попытке:"
+  },
+  "2 rejim va 100 ball": {
+    "en": "2 modes and 100 points",
+    "ru": "2 режима и 100 баллов"
+  },
+  "2 ta urinish yakunlangani uchun etalon chizmani alohida oynada ko'rishingiz mumkin.": {
+    "en": "Both attempts are complete. You can open the reference drawing in a separate window.",
+    "ru": "Обе попытки завершены. Эталонный чертёж можно открыть в отдельном окне."
+  },
+  "2-hafta": {
+    "en": "Week 2",
+    "ru": "Неделя 2"
+  },
+  "2-urinish": {
+    "en": "Attempt 2",
+    "ru": "Попытка 2"
+  },
+  "2-urinish balli − 1-urinish balli": {
+    "en": "Attempt 2 score − attempt 1 score",
+    "ru": "Балл второй попытки − балл первой"
+  },
+  "2-urinish farqi": {
+    "en": "Second attempt difference",
+    "ru": "Разница второй попытки"
+  },
+  "20 daqiqa": {
+    "en": "20 minutes",
+    "ru": "20 минут"
+  },
+  "3-hafta": {
+    "en": "Week 3",
+    "ru": "Неделя 3"
+  },
+  "30 daqiqa": {
+    "en": "30 minutes",
+    "ru": "30 минут"
+  },
+  "4 haftalik reja yaratish": {
+    "en": "Create a 4-week plan",
+    "ru": "Создать план на 4 недели"
+  },
+  "4-hafta": {
+    "en": "Week 4",
+    "ru": "Неделя 4"
+  },
+  "45 daqiqa": {
+    "en": "45 minutes",
+    "ru": "45 минут"
+  },
+  "56 va undan yuqori o'rtacha ballga ega talabalar ulushi": {
+    "en": "Share of students with an average score of 56 or higher",
+    "ru": "Доля студентов со средним баллом 56 и выше"
+  },
+  "56 va undan yuqori o'rtacha ballga ega talabalar ulushi: {0}. Ikkinchi urinish mavjud topshiriqlarda o'rtacha o'zgarish: {1} ball.": {
+    "en": "Share of students with a mean score of 56 or higher: {0}. Mean change for assignments with a second attempt: {1} points.",
+    "ru": "Доля студентов со средним баллом 56 и выше: {0}. Среднее изменение по заданиям со второй попыткой: {1} балла."
+  },
+  "60 daqiqa": {
+    "en": "60 minutes",
+    "ru": "60 минут"
+  },
+  "95% ishonch oralig'i:": {
+    "en": "95% confidence interval:",
+    "ru": "95%-й доверительный интервал:"
+  },
+  "A'lo": {
+    "en": "Excellent",
+    "ru": "Отлично"
+  },
+  "AI Mentor": {
+    "en": "AI Mentor",
+    "ru": "ИИ-наставник"
+  },
+  "AI Mentor bilan chat": {
+    "en": "Chat with AI Mentor",
+    "ru": "Чат с ИИ-наставником"
+  },
+  "AI Mentor bilan suhbat": {
+    "en": "Chat with AI Mentor",
+    "ru": "Чат с ИИ-наставником"
+  },
+  "AI Mentor faqat “Tajriba guruhi” tanlanganda ochiladi. Nazorat yoki belgilanmagan holatda yopiq.": {
+    "en": "AI Mentor is available only for the experimental group. It is disabled for the control or unspecified group.",
+    "ru": "ИИ-наставник доступен только экспериментальной группе. Для контрольной группы или при отсутствии группы он отключён."
+  },
+  "AI Mentor foydalanishi uchun birinchi PDF yoki DOCX materialni yuklang.": {
+    "en": "Upload the first PDF or DOCX material for AI Mentor.",
+    "ru": "Загрузите первый материал PDF или DOCX для ИИ-наставника."
+  },
+  "AI Mentor javoblari uchun PDF va DOCX o'quv-metodik materiallarni boshqaring.": {
+    "en": "Manage PDF and DOCX learning materials for AI Mentor responses.",
+    "ru": "Управляйте учебно-методическими материалами PDF и DOCX для ответов ИИ-наставника."
+  },
+  "AI Mentor ma'lumotlari yuklanmoqda...": {
+    "en": "Loading AI Mentor data...",
+    "ru": "Загрузка данных ИИ-наставника..."
+  },
+  "AI Mentor ma'lumotlarini backenddan yuklab bo'lmadi.": {
+    "en": "Could not load AI Mentor data from the server.",
+    "ru": "Не удалось загрузить данные ИИ-наставника с сервера."
+  },
+  "AI Mentor mavjud emas": {
+    "en": "AI Mentor unavailable",
+    "ru": "ИИ-наставник недоступен"
+  },
+  "AI Mentor streaming javobi yakunlanmasdan uzildi.": {
+    "en": "AI Mentor response stream ended prematurely.",
+    "ru": "Поток ответа ИИ-наставника прервался."
+  },
+  "AI Mentor streaming javobini yakunlay olmadi.": {
+    "en": "AI Mentor could not finish streaming its response.",
+    "ru": "ИИ-наставник не смог завершить ответ."
+  },
+  "AI Mentor streaming javobining formati noto'g'ri.": {
+    "en": "Invalid AI Mentor streaming response format.",
+    "ru": "Неверный формат потокового ответа ИИ-наставника."
+  },
+  "AI Mentor streaming so'rovi bajarilmadi ({0}).": {
+    "en": "AI Mentor streaming request failed ({0}).",
+    "ru": "Ошибка потокового запроса ИИ-наставника ({0})."
+  },
+  "AI Mentor uchun ruxsat tekshirilmoqda...": {
+    "en": "Checking AI Mentor access...",
+    "ru": "Проверка доступа к ИИ-наставнику..."
+  },
+  "AI Mentor yuklanmadi": {
+    "en": "Could not load AI Mentor",
+    "ru": "Не удалось загрузить ИИ-наставник"
+  },
+  "AI Mentordan qanday yordam kutasiz?": {
+    "en": "What help do you expect from AI Mentor?",
+    "ru": "Какой помощи вы ожидаете от ИИ-наставника?"
+  },
+  "AI aniqlashida noaniqlik mavjud. O'qituvchi yakuniy bahoni tekshirishi kerak.": {
+    "en": "AI detection is uncertain. The teacher should verify the final score.",
+    "ru": "Распознавание ИИ неоднозначно. Преподавателю необходимо проверить итоговую оценку."
+  },
+  "AI baholagan eng yuqori natija": {
+    "en": "Highest AI-assessed score",
+    "ru": "Наивысший балл ИИ"
+  },
+  "AI baholagan topshiriqlar, 1–2 urinish farqi, overlay va mezonlar jadvali.": {
+    "en": "AI-assessed assignments, change between attempts, annotations and rubric.",
+    "ru": "Задания, оценённые ИИ, разница попыток, разметка и таблица критериев."
+  },
+  "AI baholangan": {
+    "en": "AI-assessed",
+    "ru": "Оценено ИИ"
+  },
+  "AI baholashda xatolik": {
+    "en": "AI assessment error",
+    "ru": "Ошибка оценивания ИИ"
+  },
+  "AI belgilagan chizma": {
+    "en": "AI-annotated drawing",
+    "ru": "Чертёж с разметкой ИИ"
+  },
+  "AI belgilagan chizma topilmadi.": {
+    "en": "AI-annotated drawing not found.",
+    "ru": "Чертёж с разметкой ИИ не найден."
+  },
+  "AI chizmangizni tekshirmoqda.": {
+    "en": "AI is evaluating your drawing.",
+    "ru": "ИИ проверяет ваш чертёж."
+  },
+  "AI eslatmasi": {
+    "en": "AI note",
+    "ru": "Примечание ИИ"
+  },
+  "AI etalon chizma bilan taqqoslaydi.": {
+    "en": "AI compares the drawing with the reference.",
+    "ru": "ИИ сравнивает чертёж с эталоном."
+  },
+  "AI ixtiyoriy rejim bo'yicha baholaydi.": {
+    "en": "AI assesses the drawing in independent mode.",
+    "ru": "ИИ оценивает чертёж в свободном режиме."
+  },
+  "AI javob yozmoqda...": {
+    "en": "AI is responding...",
+    "ru": "ИИ формирует ответ..."
+  },
+  "AI ko'rgan ko'rinadigan zona": {
+    "en": "Drawing region detected by AI",
+    "ru": "Область чертежа, выделенная ИИ"
+  },
+  "AI natijalar": {
+    "en": "AI results",
+    "ru": "Результаты ИИ"
+  },
+  "AI ogohlantirishlari": {
+    "en": "AI warnings",
+    "ru": "Предупреждения ИИ"
+  },
+  "AI orqali yaratildi": {
+    "en": "Generated by AI",
+    "ru": "Создано ИИ"
+  },
+  "AI siz uchun 4 haftalik shaxsiy reja yaratdi.": {
+    "en": "AI created a personal 4-week plan for you.",
+    "ru": "ИИ создал для вас индивидуальный план на 4 недели."
+  },
+  "AI sozlanmagan": {
+    "en": "AI is not configured",
+    "ru": "ИИ не настроен"
+  },
+  "AI tekshirmoqda": {
+    "en": "AI is assessing",
+    "ru": "ИИ проверяет"
+  },
+  "AI topgan ko'rinishlar": {
+    "en": "Views detected by AI",
+    "ru": "Виды, найденные ИИ"
+  },
+  "AI umumiy natijasi": {
+    "en": "Overall AI result",
+    "ru": "Общий результат ИИ"
+  },
+  "AI xizmati vaqtincha ishlamadi. Reja zaxira algoritm orqali yaratildi.": {
+    "en": "AI service is temporarily unavailable. The plan was created by the fallback algorithm.",
+    "ru": "Сервис ИИ временно недоступен. План создан резервным алгоритмом."
+  },
+  "AI xizmatida vaqtinchalik uzilish bo'ldi. Zaxira javob ko'rsatilmoqda.": {
+    "en": "The AI service is temporarily unavailable. A fallback response is displayed.",
+    "ru": "Сервис ИИ временно недоступен. Отображается резервный ответ."
+  },
+  "Ajratilgan chunklar va embedding holatini ko'ring.": {
+    "en": "View extracted chunks and embedding status.",
+    "ru": "Просмотрите выделенные фрагменты и состояние эмбеддингов."
+  },
+  "Akademik davr": {
+    "en": "Academic period",
+    "ru": "Учебный период"
+  },
+  "Amaliy ko'nikmalarni rivojlantirish": {
+    "en": "Develop practical skills",
+    "ru": "Развить практические навыки"
+  },
+  "Amaliy mashqlar": {
+    "en": "Practical exercises",
+    "ru": "Практические упражнения"
+  },
+  "Amaliy topshiriqlarni bajarish": {
+    "en": "Complete practical assignments",
+    "ru": "Выполнение практических заданий"
+  },
+  "Amallar": {
+    "en": "Actions",
+    "ru": "Действия"
+  },
+  "Analytics": {
+    "en": "Analytics",
+    "ru": "Аналитика"
+  },
+  "Analytics guruh va tajriba turi bo'yicha to'g'ri ishlashi uchun ushbu maydonlar to'ldiriladi.": {
+    "en": "Complete these fields for accurate analytics by group and experiment type.",
+    "ru": "Заполните поля для корректной аналитики по группе и типу эксперимента."
+  },
+  "Analytics ma'lumotlarini yuklab bo'lmadi. Backend ishlayotganini va o'qituvchi sessiyasini tekshiring.": {
+    "en": "Could not load analytics. Check the server and teacher session.",
+    "ru": "Не удалось загрузить аналитику. Проверьте сервер и сеанс преподавателя."
+  },
+  "Analytics yuklanmoqda": {
+    "en": "Loading analytics",
+    "ru": "Загрузка аналитики"
+  },
+  "Arxiv": {
+    "en": "Archived",
+    "ru": "В архиве"
+  },
+  "Asl faylni yangi oynada ochish": {
+    "en": "Open original file in a new window",
+    "ru": "Открыть исходный файл в новом окне"
+  },
+  "Asosiy bo'limlarga tez o'tish.": {
+    "en": "Quick access to the main sections.",
+    "ru": "Быстрый переход к основным разделам."
+  },
+  "Asosiy ko'rinishlar atrofida o'lcham belgi topilmadi": {
+    "en": "No dimension evidence around primary views",
+    "ru": "Вокруг основных видов не найдены признаки размеров"
+  },
+  "Asosiy kontur chiziqlari belgi topilmadi": {
+    "en": "No main contour line evidence found",
+    "ru": "Не найдены признаки основных контурных линий"
+  },
+  "Asosiy proyeksiya roli ajratilmadi.": {
+    "en": "The primary projection role could not be identified.",
+    "ru": "Роль основной проекции не определена."
+  },
+  "Asosiy proyeksiya rollari soni odatdagidan ko'p.": {
+    "en": "More primary projection roles than usual were detected.",
+    "ru": "Обнаружено больше основных ролей проекций, чем обычно."
+  },
+  "Asosiy yozuv jadvali topilmadi.": {
+    "en": "Title block not detected.",
+    "ru": "Основная надпись не обнаружена."
+  },
+  "Asosiy zonalardan tashqarida ortiqcha shovqin/kir belgilari mavjud": {
+    "en": "Excess noise or dirt outside primary regions",
+    "ru": "За пределами основных областей есть шум или загрязнения"
+  },
+  "Assalomu alaykum! Men AI Mentorman. Shaxsiy rejangiz, vaqtni boshqarish yoki qiyin mavzular bo'yicha savolingizni yozing.": {
+    "en": "Hello! I am your AI Mentor. Ask me about your personal study plan, time management, or challenging topics.",
+    "ru": "Здравствуйте! Я ваш ИИ-наставник. Задайте вопрос о личном плане обучения, управлении временем или сложных темах."
+  },
+  "Avval “Talabalar” bo'limidan student yarating.": {
+    "en": "First add a student in the Students section.",
+    "ru": "Сначала добавьте студента в разделе «Студенты»."
+  },
+  "Avvalgi chizma qabul qilindi va AI baholash navbatida. Natija tayyor bo'lgach sahifa avtomatik yangilanadi. Shu vaqt ichida keyingi urinishni yuborish bloklangan.": {
+    "en": "The previous drawing is queued for AI assessment. The page will refresh once the result is ready. Another attempt cannot be submitted during this time.",
+    "ru": "Предыдущий чертёж принят и ожидает оценивания ИИ. Страница обновится после получения результата. До этого следующая попытка заблокирована."
+  },
+  "Ba'zi dimension cluster'lar role ichiga juda yaqin tushgan": {
+    "en": "Some dimension clusters are too close to view interiors",
+    "ru": "Некоторые группы размеров слишком близки к внутренней части видов"
+  },
+  "Backend bilan ulangan real statistika: talabalar, topshiriqlar, urinishlar va AI natijalari.": {
+    "en": "Live server statistics: students, assignments, attempts and AI results.",
+    "ru": "Актуальная статистика сервера: студенты, задания, попытки и результаты ИИ."
+  },
+  "Backend login test": {
+    "en": "Backend login test",
+    "ru": "Проверка входа через сервер"
+  },
+  "Backend offline": {
+    "en": "Server offline",
+    "ru": "Сервер недоступен"
+  },
+  "Backend ulangan": {
+    "en": "Server connected",
+    "ru": "Сервер подключён"
+  },
+  "Background jarayonlar": {
+    "en": "Background processes",
+    "ru": "Фоновые процессы"
+  },
+  "Background worker": {
+    "en": "Background worker",
+    "ru": "Фоновый обработчик"
+  },
+  "Baho": {
+    "en": "Grade",
+    "ru": "Оценка"
+  },
+  "Bahoga ta'sir qilmaydi": {
+    "en": "Does not affect the grade",
+    "ru": "Не влияет на оценку"
+  },
+  "Baholandi": {
+    "en": "Assessed",
+    "ru": "Оценено"
+  },
+  "Baholangan": {
+    "en": "Assessed",
+    "ru": "Оценено"
+  },
+  "Baholangan natija hali mavjud emas": {
+    "en": "No assessed result yet",
+    "ru": "Оценённого результата пока нет"
+  },
+  "Baholangan talabalar taqsimoti": {
+    "en": "Distribution of assessed students",
+    "ru": "Распределение оценённых студентов"
+  },
+  "Baholangan {0} talaba; 2-urinish: {1}": {
+    "en": "{0} students assessed; attempt 2: {1}",
+    "ru": "Оценено студентов: {0}; попытка 2: {1}"
+  },
+  "Baholanmagan": {
+    "en": "Not assessed",
+    "ru": "Не оценено"
+  },
+  "Baholash bosqichi": {
+    "en": "Assessment stage",
+    "ru": "Этап оценивания"
+  },
+  "Baholash mezonlari": {
+    "en": "Assessment criteria",
+    "ru": "Критерии оценивания"
+  },
+  "Bajarildi": {
+    "en": "Completed",
+    "ru": "Выполнено"
+  },
+  "Bajarilmoqda": {
+    "en": "Running",
+    "ru": "Выполняется"
+  },
+  "Ball": {
+    "en": "Score",
+    "ru": "Балл"
+  },
+  "Ball:": {
+    "en": "Score:",
+    "ru": "Балл:"
+  },
+  "Ballar": {
+    "en": "Scores",
+    "ru": "Баллы"
+  },
+  "Barcha bosqichlar": {
+    "en": "All stages",
+    "ru": "Все этапы"
+  },
+  "Barcha davrlar": {
+    "en": "All periods",
+    "ru": "Все периоды"
+  },
+  "Barcha embedded materiallar": {
+    "en": "All embedded materials",
+    "ru": "Все материалы с эмбеддингами"
+  },
+  "Barcha guruhlar": {
+    "en": "All groups",
+    "ru": "Все группы"
+  },
+  "Barcha haftalar": {
+    "en": "All weeks",
+    "ru": "Все недели"
+  },
+  "Barcha majburiy diagnostik savollarga javob bering.": {
+    "en": "Answer all required diagnostic questions.",
+    "ru": "Ответьте на все обязательные диагностические вопросы."
+  },
+  "Barcha materiallar": {
+    "en": "All materials",
+    "ru": "Все материалы"
+  },
+  "Barcha mavzular": {
+    "en": "All topics",
+    "ru": "Все темы"
+  },
+  "Barcha rejimlar": {
+    "en": "All modes",
+    "ru": "Все режимы"
+  },
+  "Barcha statuslar": {
+    "en": "All statuses",
+    "ru": "Все статусы"
+  },
+  "Barcha talabalar": {
+    "en": "All students",
+    "ru": "Все студенты"
+  },
+  "Barchasi": {
+    "en": "All",
+    "ru": "Все"
+  },
+  "Barchasini tanlash": {
+    "en": "Select all",
+    "ru": "Выбрать все"
+  },
+  "Batafsil": {
+    "en": "Details",
+    "ru": "Подробнее"
+  },
+  "Batafsil javob yozishingiz mumkin": {
+    "en": "You can enter a detailed answer",
+    "ru": "Можно дать развёрнутый ответ"
+  },
+  "Bekor": {
+    "en": "Cancel",
+    "ru": "Отмена"
+  },
+  "Bekor qilingan": {
+    "en": "Cancelled",
+    "ru": "Отменено"
+  },
+  "Bekor qilish": {
+    "en": "Cancel",
+    "ru": "Отменить"
+  },
+  "Belgilanmagan (AI Mentor yopiq)": {
+    "en": "Unspecified (AI Mentor disabled)",
+    "ru": "Не указано (ИИ-наставник отключён)"
+  },
+  "Belgilar: {0}": {
+    "en": "Characters: {0}",
+    "ru": "Символов: {0}"
+  },
+  "Bilimlar bazasi": {
+    "en": "Knowledge base",
+    "ru": "База знаний"
+  },
+  "Bilimlar bazasi bo'sh": {
+    "en": "Knowledge base is empty",
+    "ru": "База знаний пуста"
+  },
+  "Bilimlar bazasi yuklanmoqda...": {
+    "en": "Loading knowledge base...",
+    "ru": "Загрузка базы знаний..."
+  },
+  "Bilimlar bazasini yuklab bo'lmadi.": {
+    "en": "Could not load the knowledge base.",
+    "ru": "Не удалось загрузить базу знаний."
+  },
+  "Bir haftada mustaqil ta'lim uchun necha soat ajrata olasiz?": {
+    "en": "How many hours a week can you dedicate to independent learning?",
+    "ru": "Сколько часов в неделю вы можете уделить самостоятельному обучению?"
+  },
+  "Bir yoki bir nechta usulni tanlang.": {
+    "en": "Choose one or more methods.",
+    "ru": "Выберите один или несколько методов."
+  },
+  "Bir yoki bir nechta variantni tanlashingiz mumkin.": {
+    "en": "You may select one or more options.",
+    "ru": "Можно выбрать один или несколько вариантов."
+  },
+  "Biriktirilgan": {
+    "en": "Assigned",
+    "ru": "Назначено"
+  },
+  "Biriktirilgan fayl:": {
+    "en": "Attached file:",
+    "ru": "Прикреплённый файл:"
+  },
+  "Biriktirilgan talabalar": {
+    "en": "Assigned students",
+    "ru": "Назначенные студенты"
+  },
+  "Biriktirilgan topshiriqlar": {
+    "en": "Assigned tasks",
+    "ru": "Назначенные задания"
+  },
+  "Biriktirishlar": {
+    "en": "Assignments",
+    "ru": "Назначения"
+  },
+  "Birinchi so'rovda yuklanadi": {
+    "en": "Loads on the first request",
+    "ru": "Загружается при первом запросе"
+  },
+  "Bitta o'quv mashg'uloti qancha davom etishi sizga qulay?": {
+    "en": "How long should a study session last?",
+    "ru": "Какова удобная длительность одного занятия?"
+  },
+  "Bitta proyeksiya ramkasi juda katta; bir nechta ko'rinish qo'shilib ketgan bo'lishi mumkin.": {
+    "en": "One projection box is very large; several views may have merged.",
+    "ru": "Одна рамка проекции очень велика; возможно, несколько видов объединены."
+  },
+  "Bloklangan": {
+    "en": "Blocked",
+    "ru": "Заблокирован"
+  },
+  "Bloklash": {
+    "en": "Block",
+    "ru": "Заблокировать"
+  },
+  "Bo'lim nomi aniqlanmagan": {
+    "en": "Section name unknown",
+    "ru": "Название раздела не определено"
+  },
+  "Bog'langan topshiriq": {
+    "en": "Linked assignment",
+    "ru": "Связанное задание"
+  },
+  "Bosh sahifa": {
+    "en": "Home",
+    "ru": "Главная"
+  },
+  "Boshlang'ich": {
+    "en": "Initial",
+    "ru": "Начальный"
+  },
+  "Boshlang'ich diagnostika": {
+    "en": "Initial diagnostic assessment",
+    "ru": "Входная диагностика"
+  },
+  "Boshlang'ich diagnostikadan yakuniy nazoratgacha bo'lgan dinamik o'sish yoki pasayish. Chiziq uzilgan joylarda ma'lumot mavjud emas.": {
+    "en": "Change from initial to final assessment. Gaps in the line indicate missing data.",
+    "ru": "Динамика от входной диагностики до итогового контроля. Разрывы линии обозначают отсутствие данных."
+  },
+  "Boshlang'ich o'rtacha natija": {
+    "en": "Initial mean score",
+    "ru": "Средний входной балл"
+  },
+  "Boshlang'ich o'rtacha natija {0} ball, yakuniy natija esa {1} ballni tashkil etdi. Umumiy o'zgarish {2} ball.": {
+    "en": "Initial mean score: {0} points; final mean score: {1} points. Overall change: {2} points.",
+    "ru": "Начальный средний балл: {0}; итоговый средний балл: {1}. Общее изменение: {2}."
+  },
+  "Boshlang'ich: {0}": {
+    "en": "Initial: {0}",
+    "ru": "Начальное: {0}"
+  },
+  "Boshlang'ichdan yakuniygacha": {
+    "en": "Initial to final",
+    "ru": "От входного до итогового"
+  },
+  "Boshlanmagan": {
+    "en": "Not started",
+    "ru": "Не начато"
+  },
+  "Boshlash": {
+    "en": "Start",
+    "ru": "Начать"
+  },
+  "Bosqich": {
+    "en": "Stage",
+    "ru": "Этап"
+  },
+  "Bosqich kiritilmagan": {
+    "en": "Year not specified",
+    "ru": "Курс не указан"
+  },
+  "Browser streaming javob oqimini ocholmadi.": {
+    "en": "The browser could not open the response stream.",
+    "ru": "Браузер не смог открыть поток ответа."
+  },
+  "Bu amal qaytarilmaydi. Shu topshiriqqa tegishli submission va natijalar ham o'chiriladi.": {
+    "en": "This cannot be undone. Submissions and results associated with this assignment will also be deleted.",
+    "ru": "Действие необратимо. Работы и результаты этого задания также будут удалены."
+  },
+  "Bu amal qaytarilmaydi. Talaba, uning task biriktirishlari va natijalari backend bazasidan o'chiriladi.": {
+    "en": "This cannot be undone. The student, assigned tasks and results will be deleted from the database.",
+    "ru": "Действие необратимо. Студент, его задания и результаты будут удалены из базы данных."
+  },
+  "Bu rejim bo'yicha rubrika ma'lumoti hali mavjud emas.": {
+    "en": "Rubric data for this mode is not available yet.",
+    "ru": "Данные по критериям этого режима пока отсутствуют."
+  },
+  "Bu talaba hali chizma yubormagan.": {
+    "en": "This student has not submitted a drawing yet.",
+    "ru": "Студент ещё не отправил чертёж."
+  },
+  "Bu talabaga hali topshiriq biriktirilmagan.": {
+    "en": "No assignment has been assigned to this student yet.",
+    "ru": "Студенту ещё не назначено задание."
+  },
+  "Bu topshiriq sizga biriktirilmagan bo'lishi mumkin.": {
+    "en": "This assignment may not have been assigned to you.",
+    "ru": "Возможно, это задание вам не назначено."
+  },
+  "Bu topshiriqda izohga biriktirilgan qo'shimcha fayl yo'q.": {
+    "en": "There is no additional file attached to the instructions.",
+    "ru": "К пояснению не прикреплён дополнительный файл."
+  },
+  "Bu topshiriqda reference fayl yo'q. Ixtiyoriy rejim uchun bu normal holat.": {
+    "en": "No reference file is attached. This is normal in independent mode.",
+    "ru": "Эталонный файл отсутствует. Это нормально для свободного режима."
+  },
+  "Bu topshiriqqa hali talaba biriktirilmagan.": {
+    "en": "No students have been assigned to this task yet.",
+    "ru": "К заданию ещё не прикреплены студенты."
+  },
+  "Bu topshiriqqa qo'shimcha ko'rsatma fayli biriktirilmagan.": {
+    "en": "No additional instruction file is attached.",
+    "ru": "Дополнительный файл с указаниями не прикреплён."
+  },
+  "Bu yerda siz ustoz bergan topshiriqlarni ko'rasiz, chizma yuklaysiz va AI tahlil natijasini olasiz.": {
+    "en": "View your teacher's assignments, upload drawings and receive AI analysis results here.",
+    "ru": "Здесь можно просматривать задания преподавателя, загружать чертежи и получать результаты анализа ИИ."
+  },
+  "CSV export": {
+    "en": "Export CSV",
+    "ru": "Экспорт CSV"
+  },
+  "Canvas yaratib bo'lmadi.": {
+    "en": "Could not create canvas.",
+    "ru": "Не удалось создать холст."
+  },
+  "Chap tomondagi diagnostik savollarga javob berib, 4 haftalik shaxsiy rejangizni yarating.": {
+    "en": "Answer the diagnostic questions on the left to create your four-week personal plan.",
+    "ru": "Ответьте на диагностические вопросы слева, чтобы создать личный план на четыре недели."
+  },
+  "Chiqish": {
+    "en": "Sign out",
+    "ru": "Выйти"
+  },
+  "Chiziq semantikasi va chizmachilik qoidalari": {
+    "en": "Line semantics and drawing rules",
+    "ru": "Семантика линий и правила черчения"
+  },
+  "Chiziq turlari": {
+    "en": "Line types",
+    "ru": "Типы линий"
+  },
+  "Chiziq turlari belgi yetarli emas.": {
+    "en": "Line-type evidence is insufficient.",
+    "ru": "Недостаточно признаков типов линий."
+  },
+  "Chizma chetga juda yaqin yoki crop juda tig'iz": {
+    "en": "Drawing is too close to the edge or tightly cropped",
+    "ru": "Чертёж слишком близко к краю или слишком плотно обрезан"
+  },
+  "Chizma preview va overlay": {
+    "en": "Drawing preview and annotations",
+    "ru": "Предпросмотр и разметка чертежа"
+  },
+  "Chizma qabul qilindi. {0}-urinish AI baholash navbatiga qo'yildi.": {
+    "en": "Drawing received. Attempt {0} queued for AI assessment.",
+    "ru": "Чертёж принят. Попытка {0} поставлена в очередь ИИ."
+  },
+  "Chizma sifati, tozaligi yoki crop holati yaxshilanishi kerak.": {
+    "en": "Drawing quality, cleanliness or cropping needs improvement.",
+    "ru": "Необходимо улучшить качество, чистоту или обрезку чертежа."
+  },
+  "Chizma topshiriq va GOST/ESKD mezonlariga yaxshi mos keldi.": {
+    "en": "The drawing aligned well with assignment and GOST/ESKD criteria.",
+    "ru": "Чертёж хорошо соответствует заданию и критериям ГОСТ/ЕСКД."
+  },
+  "Chizma tozaligi": {
+    "en": "Drawing cleanliness",
+    "ru": "Чистота чертежа"
+  },
+  "Chizma tozaligi va o'qilishi": {
+    "en": "Drawing cleanliness and legibility",
+    "ru": "Чистота и читаемость чертежа"
+  },
+  "Chizma yuklash": {
+    "en": "Upload drawing",
+    "ru": "Загрузить чертёж"
+  },
+  "Chizmachilik mustaqil ta'lim topshiriqlari va AI-tahlil platformasi": {
+    "en": "Platform for independent engineering drawing assignments and AI analysis",
+    "ru": "Платформа самостоятельных заданий по черчению и анализа ИИ"
+  },
+  "Chizmangiz AI baholash navbatiga qo'yildi.": {
+    "en": "Your drawing has been queued for AI assessment.",
+    "ru": "Ваш чертёж поставлен в очередь на оценивание ИИ."
+  },
+  "Chizmani to'g'ri joylashtirish": {
+    "en": "Drawing layout",
+    "ru": "Расположение чертежа"
+  },
+  "Chizmani yuklashda xatolik": {
+    "en": "Drawing upload failed",
+    "ru": "Ошибка загрузки чертежа"
+  },
+  "Chorshanba": {
+    "en": "Wednesday",
+    "ru": "Среда"
+  },
+  "Chunk matnidan qidirish...": {
+    "en": "Search chunk text...",
+    "ru": "Поиск по тексту фрагментов..."
+  },
+  "Chunk topilmadi.": {
+    "en": "No chunk found.",
+    "ru": "Фрагмент не найден."
+  },
+  "Chunklar": {
+    "en": "Chunks",
+    "ru": "Фрагменты"
+  },
+  "Chunklashdan keyin embeddingni avtomatik yaratish": {
+    "en": "Create embeddings automatically after chunking",
+    "ru": "Автоматически создавать эмбеддинги после разбиения"
+  },
+  "Close": {
+    "en": "Close",
+    "ru": "Закрыть"
+  },
+  "Copy": {
+    "en": "Copy",
+    "ru": "Копировать"
+  },
+  "Criteria locked": {
+    "en": "Criteria locked",
+    "ru": "Критерии зафиксированы"
+  },
+  "Dashboard": {
+    "en": "Dashboard",
+    "ru": "Панель управления"
+  },
+  "Dashboard ma'lumotlarini yuklashda xatolik yuz berdi.": {
+    "en": "Could not load dashboard data.",
+    "ru": "Не удалось загрузить данные панели."
+  },
+  "Davom etish": {
+    "en": "Continue",
+    "ru": "Продолжить"
+  },
+  "Davr:": {
+    "en": "Period:",
+    "ru": "Период:"
+  },
+  "Diagnostik savollar": {
+    "en": "Diagnostic questions",
+    "ru": "Диагностические вопросы"
+  },
+  "Diagnostik savollarga javob bering, backendda saqlanadigan 4 haftalik shaxsiy reja oling va AI Mentor bilan suhbatlashing.": {
+    "en": "Answer diagnostic questions, receive a four-week learning plan saved on the server and chat with AI Mentor.",
+    "ru": "Ответьте на диагностические вопросы, получите сохранённый на сервере личный план на четыре недели и общайтесь с ИИ-наставником."
+  },
+  "Diagramma topilmadi.": {
+    "en": "Chart not found.",
+    "ru": "Диаграмма не найдена."
+  },
+  "Diagramma {0} formatda yuklandi.": {
+    "en": "Chart downloaded in {0} format.",
+    "ru": "Диаграмма скачана в формате {0}."
+  },
+  "Diagrammani rasmga aylantirib bo'lmadi.": {
+    "en": "Could not export the chart as an image.",
+    "ru": "Не удалось преобразовать диаграмму в изображение."
+  },
+  "Diagrammani yuklab olishda xatolik yuz berdi.": {
+    "en": "Could not download the chart.",
+    "ru": "Не удалось скачать диаграмму."
+  },
+  "Difference / taqqoslash artefakti": {
+    "en": "Difference / comparison artifact",
+    "ru": "Артефакт сравнения"
+  },
+  "Difference artefakti topilmadi.": {
+    "en": "Difference artifact not found.",
+    "ru": "Артефакт сравнения не найден."
+  },
+  "Dimension line belgi juda kam": {
+    "en": "Very little dimension-line evidence",
+    "ru": "Очень мало признаков размерных линий"
+  },
+  "Dushanba": {
+    "en": "Monday",
+    "ru": "Понедельник"
+  },
+  "Elapsed": {
+    "en": "Elapsed time",
+    "ru": "Время выполнения"
+  },
+  "Email": {
+    "en": "Email",
+    "ru": "Эл. почта"
+  },
+  "Embedded": {
+    "en": "Embedded",
+    "ru": "Векторизация выполнена"
+  },
+  "Embedding": {
+    "en": "Generate embeddings",
+    "ru": "Создать эмбеддинги"
+  },
+  "Embedding modeli": {
+    "en": "Embedding model",
+    "ru": "Модель эмбеддингов"
+  },
+  "Embedding navbatga qo'yildi. Job #{0}": {
+    "en": "Embedding queued. Job #{0}",
+    "ru": "Создание эмбеддингов в очереди. Задача №{0}"
+  },
+  "Embedding qisman": {
+    "en": "Embeddings partial",
+    "ru": "Эмбеддинги частично готовы"
+  },
+  "Embedding tayyor": {
+    "en": "Embeddings ready",
+    "ru": "Эмбеддинги готовы"
+  },
+  "Embedding yaratilmadi.": {
+    "en": "Embedding was not created.",
+    "ru": "Эмбеддинг не создан."
+  },
+  "Embedding yo'q": {
+    "en": "No embeddings",
+    "ru": "Нет эмбеддингов"
+  },
+  "Embedding:": {
+    "en": "Embedding:",
+    "ru": "Эмбеддинг:"
+  },
+  "Eng yaqin javobni tanlang.": {
+    "en": "Choose the closest answer.",
+    "ru": "Выберите наиболее подходящий ответ."
+  },
+  "Eng yaxshi": {
+    "en": "Best",
+    "ru": "Лучший"
+  },
+  "Eng yaxshi ball": {
+    "en": "Best score",
+    "ru": "Лучший балл"
+  },
+  "Eng yaxshi ball:": {
+    "en": "Best score:",
+    "ru": "Лучший балл:"
+  },
+  "Eng yaxshi:": {
+    "en": "Best:",
+    "ru": "Лучший:"
+  },
+  "Engine": {
+    "en": "Engine",
+    "ru": "Движок"
+  },
+  "Engine version": {
+    "en": "Engine version",
+    "ru": "Версия движка"
+  },
+  "Eski chunklar va embeddinglar yangilanadi. Background worker hujjatni qayta chunklab, embeddingni avtomatik yaratadi.": {
+    "en": "Existing chunks and embeddings will be updated. The background worker will split the document and generate embeddings again.",
+    "ru": "Существующие фрагменты и эмбеддинги будут обновлены. Фоновый обработчик повторно разобьёт документ и создаст эмбеддинги."
+  },
+  "Eslatma: AI bahosi yordamchi baholash vositasi hisoblanadi. Yakuniy qarorni ustoz tekshirishi mumkin.": {
+    "en": "Note: AI scoring is an assessment aid. The teacher may review the final decision.",
+    "ru": "Примечание: оценка ИИ является вспомогательной. Окончательное решение может проверить преподаватель."
+  },
+  "Etalon": {
+    "en": "Reference",
+    "ru": "Эталонный"
+  },
+  "Etalon / Ixtiyoriy": {
+    "en": "Reference / Independent",
+    "ru": "Эталонный / Свободный"
+  },
+  "Etalon chizma": {
+    "en": "Reference drawing",
+    "ru": "Эталонный чертёж"
+  },
+  "Etalon chizmani alohida oynada ochish": {
+    "en": "Open reference drawing in a separate window",
+    "ru": "Открыть эталонный чертёж в отдельном окне"
+  },
+  "Etalon fayl topilmadi.": {
+    "en": "Reference file not found.",
+    "ru": "Эталонный файл не найден."
+  },
+  "Etalon rejimda AI 2 tadan kam proyeksiya topdi. AI belgilagan chizma orqali qaysi joy tanlanganini tekshiring.": {
+    "en": "AI detected fewer than two projections in reference mode. Check the annotated drawing to verify the selected region.",
+    "ru": "В эталонном режиме ИИ нашёл менее двух проекций. Проверьте выделенную область на размеченном чертеже."
+  },
+  "Etalon rejimda backend talaba chizmasini shu reference file bilan taqqoslaydi.": {
+    "en": "In reference mode the server compares the student drawing with this reference file.",
+    "ru": "В эталонном режиме сервер сравнивает чертёж студента с этим файлом."
+  },
+  "Etalon rejimda reference file majburiy.": {
+    "en": "A reference file is required in reference mode.",
+    "ru": "В эталонном режиме эталонный файл обязателен."
+  },
+  "Etalon topshiriqlar": {
+    "en": "Reference assignments",
+    "ru": "Эталонные задания"
+  },
+  "Etalon va ixtiyoriy rejim, ikki urinish hamda tajriba-sinov monitoringi.": {
+    "en": "Reference and independent modes, two attempts and experiment monitoring.",
+    "ru": "Эталонный и свободный режимы, две попытки и мониторинг эксперимента."
+  },
+  "Etalon va ixtiyoriy rejimlar AI orqali baholanadi, overlay va jadval natija sifatida saqlanadi.": {
+    "en": "AI assesses both modes and saves an annotated image and a score table.",
+    "ru": "ИИ оценивает оба режима и сохраняет разметку и таблицу баллов."
+  },
+  "Etalon va ixtiyoriy rejimlar natijasi": {
+    "en": "Results by assessment mode",
+    "ru": "Результаты по режимам оценивания"
+  },
+  "Etalon va ixtiyoriy rejimlar rubrikasi alohida ko'rsatiladi. Qiymatlar har bir mezon bo'yicha 100 foizlik shkalaga normalizatsiya qilingan o'rtacha natijadir.": {
+    "en": "The reference and independent rubrics are shown separately. Values are average criterion scores normalized to a 100% scale.",
+    "ru": "Критерии эталонного и свободного режимов показаны отдельно. Значения представляют собой средние баллы по каждому критерию, нормированные до 100%."
+  },
+  "Etalon/reference chizma": {
+    "en": "Reference drawing",
+    "ru": "Эталонный чертёж"
+  },
+  "Etalon: {0} • Ixtiyoriy: {1}": {
+    "en": "Reference: {0} • Independent: {1}",
+    "ru": "Эталон: {0} • Самостоятельные: {1}"
+  },
+  "Export CSV": {
+    "en": "Export CSV",
+    "ru": "Экспорт CSV"
+  },
+  "F.I.O": {
+    "en": "Full name",
+    "ru": "Ф. И. О."
+  },
+  "F.I.Sh.": {
+    "en": "Full name",
+    "ru": "Ф.И.О."
+  },
+  "FIO, login, OTM, yo'nalish yoki ID bo'yicha qidirish...": {
+    "en": "Search name, login, university, field of study or ID...",
+    "ru": "Поиск по ФИО, логину, вузу, направлению или ID..."
+  },
+  "Familiya Ism Otasining ismi": {
+    "en": "Surname, first name, patronymic",
+    "ru": "Фамилия, имя, отчество"
+  },
+  "Fan bo'yicha hozirgi tayyorgarlik darajangizni qanday baholaysiz?": {
+    "en": "How do you rate your current preparation in the subject?",
+    "ru": "Как вы оцениваете свою текущую подготовку по предмету?"
+  },
+  "Fan mavzusi, topshiriq turi yoki aniq ko'nikmani yozing.": {
+    "en": "Enter a subject topic, assignment type or specific skill.",
+    "ru": "Укажите тему предмета, тип задания или конкретный навык."
+  },
+  "Faol": {
+    "en": "Active",
+    "ru": "Активен"
+  },
+  "Faol holat": {
+    "en": "Active status",
+    "ru": "Активный статус"
+  },
+  "Faol: {0}": {
+    "en": "Active: {0}",
+    "ru": "Активные: {0}"
+  },
+  "Faol: {0} ta": {
+    "en": "Active: {0}",
+    "ru": "Активные: {0}"
+  },
+  "Faol: {0} • Nofaol: {1}": {
+    "en": "Active: {0} • Inactive: {1}",
+    "ru": "Активные: {0} • Неактивные: {1}"
+  },
+  "Faollashtirish": {
+    "en": "Activate",
+    "ru": "Активировать"
+  },
+  "Faqat PDF yoki DOCX fayl yuklash mumkin.": {
+    "en": "Only PDF or DOCX files can be uploaded.",
+    "ru": "Можно загрузить только PDF или DOCX."
+  },
+  "Farq": {
+    "en": "Difference",
+    "ru": "Разница"
+  },
+  "Fayl": {
+    "en": "File",
+    "ru": "Файл"
+  },
+  "Fayl biriktirish": {
+    "en": "Attach file",
+    "ru": "Прикрепить файл"
+  },
+  "Fayl hajmi 25 MB dan oshmasligi kerak.": {
+    "en": "File size must not exceed 25 MB.",
+    "ru": "Размер файла не должен превышать 25 МБ."
+  },
+  "Fayl preview uchun qo'llab-quvvatlanmadi. “Izoh faylini ochish” tugmasi orqali ko'ring.": {
+    "en": "File preview is unsupported. Use Open instruction file.",
+    "ru": "Предпросмотр файла не поддерживается. Используйте «Открыть файл с пояснением»."
+  },
+  "Faylni ochish": {
+    "en": "Open file",
+    "ru": "Открыть файл"
+  },
+  "Filtr bo'yicha material topilmadi": {
+    "en": "No materials match the filter",
+    "ru": "Материалы по фильтру не найдены"
+  },
+  "Filtr va qidiruv": {
+    "en": "Filter and search",
+    "ru": "Фильтр и поиск"
+  },
+  "Filtrlar": {
+    "en": "Filters",
+    "ru": "Фильтры"
+  },
+  "Filtrlar o'zgarganda metrikalar va diagrammalar backenddan qayta hisoblanadi.": {
+    "en": "Metrics and charts are recalculated on the server when filters change.",
+    "ru": "При изменении фильтров показатели и диаграммы пересчитываются на сервере."
+  },
+  "Filtrlarni tozalash": {
+    "en": "Clear filters",
+    "ru": "Сбросить фильтры"
+  },
+  "Guruh": {
+    "en": "Group",
+    "ru": "Группа"
+  },
+  "Ha": {
+    "en": "Yes",
+    "ru": "Да"
+  },
+  "Ha, o'chirish": {
+    "en": "Yes, delete",
+    "ru": "Да, удалить"
+  },
+  "Hafta": {
+    "en": "Week",
+    "ru": "Неделя"
+  },
+  "Hafta raqami": {
+    "en": "Week number",
+    "ru": "Номер недели"
+  },
+  "Haftalik/oraliq": {
+    "en": "Weekly/interim",
+    "ru": "Еженедельный/промежуточный"
+  },
+  "Haftalik/oraliq topshiriq": {
+    "en": "Weekly/interim assignment",
+    "ru": "Еженедельное/промежуточное задание"
+  },
+  "Haftaning qaysi kunlari mustaqil shug'ullanish sizga qulay?": {
+    "en": "Which days are convenient for independent study?",
+    "ru": "В какие дни вам удобно заниматься самостоятельно?"
+  },
+  "Hajmi": {
+    "en": "Size",
+    "ru": "Размер"
+  },
+  "Hali AI natijasi mavjud emas.": {
+    "en": "No AI result yet.",
+    "ru": "Результата ИИ пока нет."
+  },
+  "Hali baholangan natija yo'q.": {
+    "en": "No assessed result yet.",
+    "ru": "Оценённого результата пока нет."
+  },
+  "Hali hech kim ushbu topshiriq bo'yicha chizma yubormagan.": {
+    "en": "No drawings have been submitted for this assignment yet.",
+    "ru": "По этому заданию ещё никто не отправил чертёж."
+  },
+  "Hali mavjud emas": {
+    "en": "Not available yet",
+    "ru": "Пока отсутствует"
+  },
+  "Hammasi": {
+    "en": "All",
+    "ru": "Все"
+  },
+  "Haqiqiy AI faol": {
+    "en": "Live AI active",
+    "ru": "Реальный ИИ активен"
+  },
+  "Har bir guruh bo'yicha pretest-posttest o'sishi va guruhlar o'rtasidagi farq.": {
+    "en": "Pretest–posttest improvement in each group and the difference between groups.",
+    "ru": "Прирост от входного к итоговому тесту по каждой группе и различия между группами."
+  },
+  "Har bir talaba bo'yicha pretest, haftalik natijalar, posttest, o'rtacha ball va o'sish. CSV faylni Excel, Jamovi, SPSS yoki R dasturlarida ochish mumkin.": {
+    "en": "Pretest, weekly results, posttest, mean score and improvement for each student. The CSV opens in Excel, Jamovi, SPSS or R.",
+    "ru": "Входной тест, еженедельные результаты, итоговый тест, средний балл и прирост по каждому студенту. CSV можно открыть в Excel, Jamovi, SPSS или R."
+  },
+  "Har bir talabaning bir topshiriq bo'yicha eng yaxshi urinish balli.": {
+    "en": "Each student's best attempt score for an assignment.",
+    "ru": "Лучший балл попытки каждого студента по заданию."
+  },
+  "Har bir topshiriq bo'yicha maksimal 2 ta urinish. Chizma yuklangach AI avtomatik baholaydi.": {
+    "en": "Each assignment allows up to two attempts. AI assesses the drawing automatically after upload.",
+    "ru": "На каждое задание даётся не более двух попыток. После загрузки ИИ оценивает чертёж автоматически."
+  },
+  "Har bir vazifa holati backendda talaba bo'yicha alohida saqlanadi.": {
+    "en": "Each task status is saved individually for each student.",
+    "ru": "Статус каждой задачи сохраняется на сервере отдельно по студенту."
+  },
+  "Har ikki rejim": {
+    "en": "Both modes",
+    "ru": "Оба режима"
+  },
+  "Holat": {
+    "en": "Status",
+    "ru": "Статус"
+  },
+  "Holatni o'zgartirishda xatolik yuz berdi.": {
+    "en": "Could not change the status.",
+    "ru": "Не удалось изменить статус."
+  },
+  "Hozircha background joblar yo'q.": {
+    "en": "No background jobs yet.",
+    "ru": "Фоновых задач пока нет."
+  },
+  "Hozircha ko'rsatish uchun ma'lumot yo'q.": {
+    "en": "There is no data to display yet.",
+    "ru": "Данных для отображения пока нет."
+  },
+  "Hozircha mos submission topilmadi.": {
+    "en": "No matching submission found.",
+    "ru": "Подходящая работа не найдена."
+  },
+  "Hozircha natija yo'q. Student chizma yuklagandan keyin bu yerda ko'rinadi.": {
+    "en": "No result yet. It will appear here after a student uploads a drawing.",
+    "ru": "Результатов пока нет. Они появятся после загрузки чертежа студентом."
+  },
+  "Hozircha reja yaratilmagan": {
+    "en": "No plan created yet",
+    "ru": "План ещё не создан"
+  },
+  "Hozircha topshiriq yo'q yoki filtr bo'yicha topilmadi.": {
+    "en": "No assignments yet or none match the filter.",
+    "ru": "Заданий пока нет или они не соответствуют фильтру."
+  },
+  "Hozircha ustoz sizga topshiriq biriktirmagan yoki qidiruv bo'yicha natija topilmadi.": {
+    "en": "Your teacher has not assigned tasks yet, or no results match your search.",
+    "ru": "Преподаватель ещё не назначил вам задание или ничего не найдено по запросу."
+  },
+  "Hozirgi o'qish motivatsiyangizni 1 dan 10 gacha baholang.": {
+    "en": "Rate your current learning motivation from 1 to 10.",
+    "ru": "Оцените свою учебную мотивацию от 1 до 10."
+  },
+  "Hujjat bilimlar bazasidan o'chirildi.": {
+    "en": "Document deleted from the knowledge base.",
+    "ru": "Документ удалён из базы знаний."
+  },
+  "Hujjat ma'lumotlari yangilandi.": {
+    "en": "Document information updated.",
+    "ru": "Данные документа обновлены."
+  },
+  "Hujjat o'chirilmadi.": {
+    "en": "Could not delete document.",
+    "ru": "Не удалось удалить документ."
+  },
+  "Hujjat yangilanmadi.": {
+    "en": "Document was not updated.",
+    "ru": "Документ не обновлён."
+  },
+  "Hujjatni qayta ishlashda xatolik yuz berdi.": {
+    "en": "Could not reprocess the document.",
+    "ru": "Не удалось повторно обработать документ."
+  },
+  "Hujjatni qayta ishlaysizmi?": {
+    "en": "Reprocess the document?",
+    "ru": "Повторно обработать документ?"
+  },
+  "Hujjatni yuklashda xatolik yuz berdi.": {
+    "en": "Document upload failed.",
+    "ru": "Ошибка загрузки документа."
+  },
+  "Ilmiy-metodik xulosa": {
+    "en": "Research and methodology summary",
+    "ru": "Научно-методическое заключение"
+  },
+  "Ilmiy-statistik jadval": {
+    "en": "Research statistics table",
+    "ru": "Научно-статистическая таблица"
+  },
+  "Ishonchlilik": {
+    "en": "Confidence",
+    "ru": "Уверенность"
+  },
+  "Ishonchlilik past. Ushbu natijani o'qituvchi ko'rib chiqishi tavsiya qilinadi.": {
+    "en": "Low confidence. Teacher review is recommended.",
+    "ru": "Низкая уверенность. Рекомендуется проверка преподавателем."
+  },
+  "Ixtiyoriy": {
+    "en": "Independent",
+    "ru": "Свободный"
+  },
+  "Ixtiyoriy rejimda reference file kerak emas. AI chizmani umumiy qoidalar bo'yicha baholaydi.": {
+    "en": "No reference file is needed in independent mode. AI checks general drawing rules.",
+    "ru": "В свободном режиме эталонный файл не нужен. ИИ проверяет чертёж по общим правилам."
+  },
+  "Ixtiyoriy topshiriqlar": {
+    "en": "Independent assignments",
+    "ru": "Самостоятельные задания"
+  },
+  "Ixtiyoriy: detal qismi, texnik topshiriq yoki ko'rsatmani PDF/rasm ko'rinishida biriktirishingiz mumkin.": {
+    "en": "Optional: attach a part, specification or instructions as a PDF or image.",
+    "ru": "Необязательно: прикрепите деталь, техническое задание или указания в виде PDF или изображения."
+  },
+  "Izoh": {
+    "en": "Instructions",
+    "ru": "Пояснение"
+  },
+  "Izoh fayli": {
+    "en": "Instruction file",
+    "ru": "Файл с пояснением"
+  },
+  "Izoh faylini ochish": {
+    "en": "Open instruction file",
+    "ru": "Открыть файл с пояснением"
+  },
+  "Izoh kiritilmagan.": {
+    "en": "No instructions entered.",
+    "ru": "Пояснение не введено."
+  },
+  "Izoh yo'q": {
+    "en": "No instructions",
+    "ru": "Нет пояснения"
+  },
+  "Izohga biriktirilgan fayl": {
+    "en": "File attached to instructions",
+    "ru": "Файл, прикреплённый к пояснению"
+  },
+  "Izohga biriktirilgan fayl:": {
+    "en": "File attached to instructions:",
+    "ru": "Файл, прикреплённый к пояснению:"
+  },
+  "Jadvalda dastlabki 30 ta qator ko'rsatildi. To'liq ma'lumot CSV export faylida mavjud.": {
+    "en": "The first 30 rows are displayed. Full data is available in the CSV export.",
+    "ru": "Показаны первые 30 строк. Полные данные доступны в файле CSV."
+  },
+  "Jami": {
+    "en": "Total",
+    "ru": "Всего"
+  },
+  "Jami chunklar": {
+    "en": "Total chunks",
+    "ru": "Всего фрагментов"
+  },
+  "Jami hujjatlar": {
+    "en": "Total documents",
+    "ru": "Всего документов"
+  },
+  "Jami talabalar": {
+    "en": "Total students",
+    "ru": "Всего студентов"
+  },
+  "Jami urinishlar": {
+    "en": "Total attempts",
+    "ru": "Всего попыток"
+  },
+  "Jami urinishlar: {0}": {
+    "en": "Total attempts: {0}",
+    "ru": "Всего попыток: {0}"
+  },
+  "Jarayon background worker orqali bajariladi; sahifani yopib qaytsangiz ham job holati saqlanadi.": {
+    "en": "The background worker handles processing; job status persists even if you close the page.",
+    "ru": "Обработка выполняется фоновым обработчиком; статус задачи сохраняется даже после закрытия страницы."
+  },
+  "Jarayonda": {
+    "en": "In progress",
+    "ru": "В процессе"
+  },
+  "Javobingizni yozing": {
+    "en": "Enter your answer",
+    "ru": "Введите ответ"
+  },
+  "Javobni tanlang": {
+    "en": "Select an answer",
+    "ru": "Выберите ответ"
+  },
+  "Job qayta navbatga qo'yildi.": {
+    "en": "Job queued again.",
+    "ru": "Задача снова поставлена в очередь."
+  },
+  "Joblar": {
+    "en": "Jobs",
+    "ru": "Задачи обработки"
+  },
+  "Jobni qayta boshlashning imkoni bo'lmadi.": {
+    "en": "Could not restart the job.",
+    "ru": "Не удалось перезапустить задачу."
+  },
+  "Juft N": {
+    "en": "Paired N",
+    "ru": "Парное N"
+  },
+  "Juft talabalar: {0}; o'sish: {1}": {
+    "en": "Paired students: {0}; improvement: {1}",
+    "ru": "Парных студентов: {0}; прирост: {1}"
+  },
+  "Juftlangan t-test uchun ilmiy indikator": {
+    "en": "Research indicator for paired t-test",
+    "ru": "Научный показатель парного t-критерия"
+  },
+  "Juma": {
+    "en": "Friday",
+    "ru": "Пятница"
+  },
+  "Kamida bitta kunni tanlang.": {
+    "en": "Choose at least one day.",
+    "ru": "Выберите хотя бы один день."
+  },
+  "Kamida bitta urinish yuborgan talabalar": {
+    "en": "Students with at least one submission",
+    "ru": "Студенты, отправившие хотя бы одну попытку"
+  },
+  "Kelgusi 4 haftada qaysi mavzu yoki ko'nikmaga ko'proq e'tibor qaratmoqchisiz?": {
+    "en": "Which topic or skill would you like to focus on over the next 4 weeks?",
+    "ru": "Какой теме или навыку вы хотите уделить внимание в ближайшие 4 недели?"
+  },
+  "Kerakli manbalarni topish": {
+    "en": "Find relevant resources",
+    "ru": "Поиск необходимых источников"
+  },
+  "Kirilmoqda...": {
+    "en": "Signing in...",
+    "ru": "Вход..."
+  },
+  "Kirish": {
+    "en": "Sign in",
+    "ru": "Вход"
+  },
+  "Ko'rinadigan zona artefakti topilmadi.": {
+    "en": "Visible region artifact not found.",
+    "ru": "Изображение выделенной области не найдено."
+  },
+  "Ko'rinishlarni moslashtirish": {
+    "en": "View matching",
+    "ru": "Сопоставление видов"
+  },
+  "Ko'rinishlarni mustaqil moslashtirish": {
+    "en": "Independent view matching",
+    "ru": "Независимое сопоставление видов"
+  },
+  "Ko'rish": {
+    "en": "View",
+    "ru": "Просмотр"
+  },
+  "Ko'rsatkich": {
+    "en": "Metric",
+    "ru": "Показатель"
+  },
+  "Kontrast past, chiziqlar ajralishi sust bo'lishi mumkin": {
+    "en": "Low contrast may reduce line separation",
+    "ru": "Низкая контрастность может затруднить различение линий"
+  },
+  "Kontur chiziqlari faqat bitta ko'rinishda aniq ko'rindi": {
+    "en": "Contours were clear in only one view",
+    "ru": "Контуры чётко видны только на одном виде"
+  },
+  "Kutiladigan natija": {
+    "en": "Expected result",
+    "ru": "Ожидаемый результат"
+  },
+  "Kutilmoqda": {
+    "en": "Pending",
+    "ru": "Ожидается"
+  },
+  "Kutilmoqda: {0} • Xatolik: {1}": {
+    "en": "Pending: {0} • Failed: {1}",
+    "ru": "Ожидают: {0} • Ошибки: {1}"
+  },
+  "Limitsiz": {
+    "en": "Unlimited",
+    "ru": "Без ограничений"
+  },
+  "Login": {
+    "en": "Login",
+    "ru": "Логин"
+  },
+  "Login ishladi. Console ni tekshiring.": {
+    "en": "Login succeeded. Check the console.",
+    "ru": "Вход выполнен. Проверьте консоль."
+  },
+  "Login ma'lumotlari": {
+    "en": "Login credentials",
+    "ru": "Данные для входа"
+  },
+  "Login qilishga ruxsat berilganlar ulushi": {
+    "en": "Share of users permitted to sign in",
+    "ru": "Доля пользователей с разрешённым входом"
+  },
+  "Login:": {
+    "en": "Login:",
+    "ru": "Логин:"
+  },
+  "Ma'lumot mavjud bo'lmagan kataklar chiziqcha bilan ko'rsatiladi; bu 0 ball degani emas.": {
+    "en": "Cells without data are marked with a dash; this does not mean zero points.",
+    "ru": "Ячейки без данных обозначены прочерком; это не означает ноль баллов."
+  },
+  "Ma'lumot topilmadi": {
+    "en": "No data found",
+    "ru": "Данные не найдены"
+  },
+  "Ma'lumot yuklanmadi": {
+    "en": "Could not load data",
+    "ru": "Не удалось загрузить данные"
+  },
+  "Ma'lumotlar yuklanmoqda...": {
+    "en": "Loading data...",
+    "ru": "Загрузка данных..."
+  },
+  "Majburiy savollar reja mazmuni va yuklamasini belgilaydi.": {
+    "en": "Required questions determine the plan content and workload.",
+    "ru": "Обязательные вопросы определяют содержание и нагрузку плана."
+  },
+  "Maks.": {
+    "en": "Max.",
+    "ru": "Макс."
+  },
+  "Maqola va komissiya uchun eksport jadvali": {
+    "en": "Export table for publications and committee review",
+    "ru": "Таблица экспорта для статьи и комиссии"
+  },
+  "Markaz chiziqlari belgi topilmadi yoki juda sust": {
+    "en": "Centerline evidence missing or very weak",
+    "ru": "Признаки осевых линий отсутствуют или очень слабы"
+  },
+  "Markaz chiziqlari kuchsiz belgi bilan topildi": {
+    "en": "Centerlines detected with weak evidence",
+    "ru": "Осевые линии обнаружены с низкой уверенностью"
+  },
+  "Masalan: Bugungi rejamdagi vazifani qanday boshlayman?": {
+    "en": "Example: How do I start today's task?",
+    "ru": "Например: как начать сегодняшнюю задачу?"
+  },
+  "Masalan: Detal chizmasi": {
+    "en": "Example: Part drawing",
+    "ru": "Например: чертёж детали"
+  },
+  "Masalan: Kredit-modul tizimida mustaqil ta'limning ahamiyati nimada?": {
+    "en": "Example: Why is independent learning important in the credit-module system?",
+    "ru": "Например: какова роль самостоятельного обучения в кредитно-модульной системе?"
+  },
+  "Masalan: MG-101": {
+    "en": "Example: MG-101",
+    "ru": "Например: MG-101"
+  },
+  "Masalan: Muhandislik grafikasi": {
+    "en": "Example: Engineering graphics",
+    "ru": "Например: инженерная графика"
+  },
+  "Masalan: Namangan davlat texnika universiteti": {
+    "en": "Example: Namangan State Technical University",
+    "ru": "Например: Наманганский государственный технический университет"
+  },
+  "Masalan: Shu detal qismlariga qarab detalning to'liq chizmasini bajaring...": {
+    "en": "Example: Complete the part drawing from the given elements...",
+    "ru": "Например: выполните полный чертёж детали по заданным элементам..."
+  },
+  "Masalan: To'g'ri burchakli proyeksiyalar": {
+    "en": "Example: Orthographic projections",
+    "ru": "Например: ортогональные проекции"
+  },
+  "Masalan: etalon, detal, Aliyev, Task ID...": {
+    "en": "Example: reference, part, Aliyev, task ID...",
+    "ru": "Например: эталон, деталь, Алиев, ID задания..."
+  },
+  "Masalan: rejalashtirish, tushuntirish, nazorat, motivatsiya yoki manba tavsiyasi.": {
+    "en": "For example: planning, explanations, monitoring, motivation or resource recommendations.",
+    "ru": "Например: планирование, объяснение, контроль, мотивация или рекомендации источников."
+  },
+  "Masalan: student_a1b2c3d4": {
+    "en": "Example: student_a1b2c3d4",
+    "ru": "Например: student_a1b2c3d4"
+  },
+  "Material background navbatga qo'yildi. Job #{0}": {
+    "en": "Material queued for background processing. Job #{0}",
+    "ru": "Материал поставлен в очередь. Задача №{0}"
+  },
+  "Material nomi": {
+    "en": "Material name",
+    "ru": "Название материала"
+  },
+  "Material nomi va topshiriq bilan bog'lanishini yangilang.": {
+    "en": "Update the material name and linked assignment.",
+    "ru": "Обновите название материала и связанное задание."
+  },
+  "Material yuklash": {
+    "en": "Upload material",
+    "ru": "Загрузить материал"
+  },
+  "Materiallar": {
+    "en": "Materials",
+    "ru": "Материалы"
+  },
+  "Materiallar AI Mentor savoliga qanchalik mos topilishini tekshiring.": {
+    "en": "Test how relevant the retrieved materials are to the AI Mentor question.",
+    "ru": "Проверьте соответствие найденных материалов вопросу ИИ-наставника."
+  },
+  "Materialni o'chirasizmi?": {
+    "en": "Delete the material?",
+    "ru": "Удалить материал?"
+  },
+  "Materialni tahrirlash": {
+    "en": "Edit material",
+    "ru": "Редактировать материал"
+  },
+  "Matn bo'lagi": {
+    "en": "Text chunk",
+    "ru": "Фрагмент текста"
+  },
+  "Matn bo'lagi {0}": {
+    "en": "Text chunk {0}",
+    "ru": "Фрагмент текста {0}"
+  },
+  "Matn bo'laklari": {
+    "en": "Text chunks",
+    "ru": "Фрагменты текста"
+  },
+  "Matn bo'laklari yuklanmadi.": {
+    "en": "Could not load text chunks.",
+    "ru": "Не удалось загрузить фрагменты текста."
+  },
+  "Matn va qo'llanma o'qish": {
+    "en": "Read texts and manuals",
+    "ru": "Чтение текстов и пособий"
+  },
+  "Mavjud": {
+    "en": "Available",
+    "ru": "Доступно"
+  },
+  "Mavzu": {
+    "en": "Topic",
+    "ru": "Тема"
+  },
+  "Mavzu:": {
+    "en": "Topic:",
+    "ru": "Тема:"
+  },
+  "Mavzularni chuqur o'zlashtirish": {
+    "en": "Master topics in depth",
+    "ru": "Глубоко освоить темы"
+  },
+  "Mayda shovqin nuqtalari aniqlandi.": {
+    "en": "Small noise specks were detected.",
+    "ru": "Обнаружены мелкие шумовые точки."
+  },
+  "Median": {
+    "en": "Median",
+    "ru": "Медиана"
+  },
+  "Mezon": {
+    "en": "Criterion",
+    "ru": "Критерий"
+  },
+  "Mezon {0}": {
+    "en": "Criterion {0}",
+    "ru": "Критерий {0}"
+  },
+  "Model xotirada": {
+    "en": "Model loaded",
+    "ru": "Модель загружена"
+  },
+  "Mos matn bo'lagi topilmadi.": {
+    "en": "No matching text chunk found.",
+    "ru": "Подходящий фрагмент текста не найден."
+  },
+  "Mos natija topilmadi.": {
+    "en": "No matching result found.",
+    "ru": "Подходящий результат не найден."
+  },
+  "Mos talaba topilmadi": {
+    "en": "No matching student found",
+    "ru": "Подходящий студент не найден"
+  },
+  "Motivatsiyani saqlash": {
+    "en": "Stay motivated",
+    "ru": "Поддержание мотивации"
+  },
+  "Muddat": {
+    "en": "Deadline",
+    "ru": "Срок"
+  },
+  "Muddat belgilanmagan": {
+    "en": "No deadline set",
+    "ru": "Срок не установлен"
+  },
+  "Muddat yo'q": {
+    "en": "No deadline",
+    "ru": "Без срока"
+  },
+  "Muddat:": {
+    "en": "Deadline:",
+    "ru": "Срок:"
+  },
+  "Muhandislik grafikasi — 1-ma'ruza": {
+    "en": "Engineering graphics — Lecture 1",
+    "ru": "Инженерная графика — лекция 1"
+  },
+  "Mustaqil Ta'lim Platformasi": {
+    "en": "Independent Learning Platform",
+    "ru": "Платформа самостоятельного обучения"
+  },
+  "Mustaqil ta'lim": {
+    "en": "Independent learning",
+    "ru": "Самостоятельное обучение"
+  },
+  "Mustaqil ta'lim AI platformasi": {
+    "en": "Independent Learning AI Platform",
+    "ru": "ИИ-платформа самостоятельного обучения"
+  },
+  "Mustaqil ta'lim • GOST/ESCD • AI-tahlil": {
+    "en": "Independent learning • GOST/ESKD • AI analysis",
+    "ru": "Самостоятельное обучение • ГОСТ/ЕСКД • анализ ИИ"
+  },
+  "Mustaqil ta'lim • Talaba paneli": {
+    "en": "Independent learning • Student panel",
+    "ru": "Самостоятельное обучение • Кабинет студента"
+  },
+  "Mustaqil ta'limda sizga ko'proq qaysi jihatlar qiyinchilik tug'diradi?": {
+    "en": "Which aspects of independent learning are most difficult for you?",
+    "ru": "Какие аспекты самостоятельного обучения вызывают у вас наибольшие трудности?"
+  },
+  "Mustaqil ta'limdagi asosiy maqsadingiz nima?": {
+    "en": "What is your main independent learning goal?",
+    "ru": "Какова ваша основная цель самостоятельного обучения?"
+  },
+  "Muvaffaqiyat": {
+    "en": "Success",
+    "ru": "Успешно"
+  },
+  "Muvaffaqiyatli: {0} · Xato: {1}": {
+    "en": "Successful: {0} · Failed: {1}",
+    "ru": "Успешно: {0} · Ошибки: {1}"
+  },
+  "Natija": {
+    "en": "Result",
+    "ru": "Результат"
+  },
+  "Natija baholangan, lekin AI belgilagan chizma topilmadi.": {
+    "en": "The result was assessed, but the AI-annotated drawing was not found.",
+    "ru": "Результат оценён, но чертёж с разметкой ИИ не найден."
+  },
+  "Natija tafsilotlari": {
+    "en": "Result details",
+    "ru": "Подробности результата"
+  },
+  "Natija tayyor bo'lgach sahifa avtomatik yangilanadi.": {
+    "en": "The page refreshes automatically when the result is ready.",
+    "ru": "Страница обновится автоматически после получения результата."
+  },
+  "Natijalar": {
+    "en": "Results",
+    "ru": "Результаты"
+  },
+  "Natijalar sahifasiga o'tish": {
+    "en": "Go to results",
+    "ru": "Перейти к результатам"
+  },
+  "Natijalar tarixi": {
+    "en": "Result history",
+    "ru": "История результатов"
+  },
+  "Natijalarni ko'rish": {
+    "en": "View results",
+    "ru": "Посмотреть результаты"
+  },
+  "Natijalarni yuklashda xatolik": {
+    "en": "Could not load results",
+    "ru": "Ошибка загрузки результатов"
+  },
+  "Natijani ko'rish": {
+    "en": "View result",
+    "ru": "Посмотреть результат"
+  },
+  "Natijaning davrlar bo'yicha o'zgarishi": {
+    "en": "Results over time",
+    "ru": "Динамика результатов по периодам"
+  },
+  "Natijasi mavjud talabalar sifat darajalari bo'yicha taqsimlanadi.": {
+    "en": "Students with results are grouped by performance level.",
+    "ru": "Студенты с результатами распределяются по уровням успеваемости."
+  },
+  "Navbatda": {
+    "en": "Queued",
+    "ru": "В очереди"
+  },
+  "Nazariy tushunchalarni anglash": {
+    "en": "Understand theoretical concepts",
+    "ru": "Понимание теоретических понятий"
+  },
+  "Nazorat": {
+    "en": "Control",
+    "ru": "Контрольная"
+  },
+  "Nazorat guruhi": {
+    "en": "Control group",
+    "ru": "Контрольная группа"
+  },
+  "Nazorat yoki imtihonga tayyorlanish": {
+    "en": "Prepare for a test or exam",
+    "ru": "Подготовиться к контролю или экзамену"
+  },
+  "Nofaol": {
+    "en": "Inactive",
+    "ru": "Неактивен"
+  },
+  "Nomi yoki fayl bo'yicha qidirish...": {
+    "en": "Search by name or file...",
+    "ru": "Поиск по названию или файлу..."
+  },
+  "Nusxalandi.": {
+    "en": "Copied.",
+    "ru": "Скопировано."
+  },
+  "Nusxalashda xatolik yuz berdi.": {
+    "en": "Copy failed.",
+    "ru": "Не удалось скопировать."
+  },
+  "O'chiq": {
+    "en": "Disabled",
+    "ru": "Отключено"
+  },
+  "O'chirilmoqda...": {
+    "en": "Deleting...",
+    "ru": "Удаление..."
+  },
+  "O'chirish": {
+    "en": "Delete",
+    "ru": "Удалить"
+  },
+  "O'lcham matni/raqamlariga oid belgi juda kam": {
+    "en": "Very little dimension text or numeral evidence",
+    "ru": "Очень мало признаков размерного текста или чисел"
+  },
+  "O'lcham qo'yish": {
+    "en": "Dimensioning",
+    "ru": "Нанесение размеров"
+  },
+  "O'lcham qo'yish belgi sust yoki to'liq emas.": {
+    "en": "Dimensioning evidence is weak or incomplete.",
+    "ru": "Признаки нанесения размеров слабые или неполные."
+  },
+  "O'lcham qo'yish belgisi bor, lekin faqat bitta ko'rinishda aniq topildi": {
+    "en": "Dimension evidence was clear in only one view",
+    "ru": "Признаки размеров чётко найдены только на одном виде"
+  },
+  "O'lcham yozuvlari diagnostikasi": {
+    "en": "Dimension annotation diagnostics",
+    "ru": "Диагностика размерных надписей"
+  },
+  "O'lchamlar faqat bitta ko'rinishda aniq ko'rindi": {
+    "en": "Dimensions were clearly visible in only one view",
+    "ru": "Размеры чётко видны только на одном виде"
+  },
+  "O'lchamlar mavjudligi va joylashuvi": {
+    "en": "Dimension presence and placement",
+    "ru": "Наличие и расположение размеров"
+  },
+  "O'lchamlar soni: {0}": {
+    "en": "Dimensions: {0}",
+    "ru": "Размерность: {0}"
+  },
+  "O'qituvchi": {
+    "en": "Teacher",
+    "ru": "Преподаватель"
+  },
+  "O'qituvchi biriktirgan ko'rsatma fayli": {
+    "en": "Instruction file attached by the teacher",
+    "ru": "Файл с указаниями преподавателя"
+  },
+  "O'qituvchi email yoki paroli noto'g'ri.": {
+    "en": "Incorrect teacher email or password.",
+    "ru": "Неверная почта или пароль преподавателя."
+  },
+  "O'qituvchi email/parol bilan kiradi. Talaba esa ustoz bergan login/parol bilan kiradi.": {
+    "en": "Teachers sign in with email and password. Students use the credentials provided by their teacher.",
+    "ru": "Преподаватель входит по почте и паролю. Студент использует логин и пароль, выданные преподавателем."
+  },
+  "O'qituvchi faqat o'zi biriktirgan talabalar natijalarini guruh, talaba, tajriba turi, topshiriq rejimi, mavzu, hafta, baholash bosqichi va akademik davr bo'yicha tahlil qiladi.": {
+    "en": "Teachers analyze only their assigned students' results by group, student, experiment type, mode, topic, week, assessment stage and academic period.",
+    "ru": "Преподаватель анализирует результаты только своих студентов по группе, студенту, типу эксперимента, режиму, теме, неделе, этапу оценивания и учебному периоду."
+  },
+  "O'qituvchi kabineti": {
+    "en": "Teacher workspace",
+    "ru": "Кабинет преподавателя"
+  },
+  "O'qituvchi sifatida kirish": {
+    "en": "Sign in as teacher",
+    "ru": "Войти как преподаватель"
+  },
+  "O'qituvchi talabalarni biriktiradi, topshiriq beradi, talabalar chizma yuklaydi. Platforma esa AI yordamida overlay, jadval va 100 ballik baholash natijasini qaytaradi.": {
+    "en": "Teachers assign tasks to students, who upload drawings. AI returns annotated drawings, a rubric table and a score out of 100.",
+    "ru": "Преподаватели назначают задания, студенты загружают чертежи. ИИ возвращает разметку, таблицу критериев и оценку по 100-балльной шкале."
+  },
+  "O'qituvchi tekshiruvi tavsiya etiladi.": {
+    "en": "Teacher review is recommended.",
+    "ru": "Рекомендуется проверка преподавателем."
+  },
+  "O'qituvchi yoki talaba login": {
+    "en": "Teacher or student sign-in",
+    "ru": "Вход преподавателя или студента"
+  },
+  "O'qituvchi yuklagan materiallar": {
+    "en": "Materials uploaded by the teacher",
+    "ru": "Материалы, загруженные преподавателем"
+  },
+  "O'rta": {
+    "en": "Medium",
+    "ru": "Средний"
+  },
+  "O'rtacha": {
+    "en": "Average",
+    "ru": "Среднее"
+  },
+  "O'rtacha ball": {
+    "en": "Mean score",
+    "ru": "Средний балл"
+  },
+  "O'rtacha:": {
+    "en": "Average:",
+    "ru": "Среднее:"
+  },
+  "O'sish": {
+    "en": "Improvement",
+    "ru": "Прирост"
+  },
+  "O'sish farqi:": {
+    "en": "Difference in improvement:",
+    "ru": "Разница прироста:"
+  },
+  "O'tkazib yuborildi": {
+    "en": "Skipped",
+    "ru": "Пропущено"
+  },
+  "OTM": {
+    "en": "University",
+    "ru": "Вуз"
+  },
+  "OTM kiritilmagan": {
+    "en": "University not specified",
+    "ru": "Вуз не указан"
+  },
+  "Old ko'rinish aniqlanmadi": {
+    "en": "Front view not detected",
+    "ru": "Вид спереди не обнаружен"
+  },
+  "Olib tashlash": {
+    "en": "Remove",
+    "ru": "Удалить"
+  },
+  "Oraliq": {
+    "en": "Intermediate",
+    "ru": "Промежуточный"
+  },
+  "Oxirgi AI natijalar": {
+    "en": "Latest AI results",
+    "ru": "Последние результаты ИИ"
+  },
+  "Oxirgi faollik": {
+    "en": "Last activity",
+    "ru": "Последняя активность"
+  },
+  "Oxirgi natija": {
+    "en": "Latest result",
+    "ru": "Последний результат"
+  },
+  "Oxirgi sana": {
+    "en": "Latest date",
+    "ru": "Последняя дата"
+  },
+  "Oxirgi status": {
+    "en": "Latest status",
+    "ru": "Последний статус"
+  },
+  "Oxirgi status:": {
+    "en": "Latest status:",
+    "ru": "Последний статус:"
+  },
+  "Oxirgi submission:": {
+    "en": "Latest submission:",
+    "ru": "Последняя работа:"
+  },
+  "PDF yoki DOCX material background navbatga qo'yiladi; chunklash va embedding jarayonini sahifada kuzatasiz.": {
+    "en": "PDF or DOCX materials are queued for background processing. Track chunking and embeddings on this page.",
+    "ru": "PDF или DOCX ставится в очередь на фоновую обработку. Разбиение и создание эмбеддингов можно отслеживать на странице."
+  },
+  "PDF yoki DOCX, maksimal 25 MB.": {
+    "en": "PDF or DOCX, maximum 25 MB.",
+    "ru": "PDF или DOCX, не более 25 МБ."
+  },
+  "Parol": {
+    "en": "Password",
+    "ru": "Пароль"
+  },
+  "Parol faqat shu oynada ko'rinadi. Nusxalab talabaga bering.": {
+    "en": "The password is visible only in this window. Copy it and give it to the student.",
+    "ru": "Пароль виден только в этом окне. Скопируйте его и передайте студенту."
+  },
+  "Parol:": {
+    "en": "Password:",
+    "ru": "Пароль:"
+  },
+  "Payshanba": {
+    "en": "Thursday",
+    "ru": "Четверг"
+  },
+  "Pretest va posttest juft natijalari bo'yicha mean, median, SD, min/max, Cohen's dz, 95% ishonch oralig'i va p-value.": {
+    "en": "Mean, median, SD, min/max, Cohen’s dz, 95% confidence interval and p-value for paired pretest and posttest results.",
+    "ru": "Среднее, медиана, SD, минимум/максимум, dz Коэна, 95%-й доверительный интервал и p-значение парных результатов входного и итогового тестов."
+  },
+  "Pretest-posttest": {
+    "en": "Pretest–posttest",
+    "ru": "Входной и итоговый тесты"
+  },
+  "Profil ko'rinish aniqlanmadi": {
+    "en": "Side view not detected",
+    "ru": "Вид сбоку не обнаружен"
+  },
+  "Profil ko'rinish old ko'rinish bilan gorizontal o'qda yetarli mos emas": {
+    "en": "Side view is insufficiently aligned horizontally with the front view",
+    "ru": "Вид сбоку недостаточно согласован с главным видом по горизонтали"
+  },
+  "Profil ko'rinish old ko'rinishga nisbatan chap/o'ng tomonda joylashmagan": {
+    "en": "Side view is not positioned to the left or right of the front view",
+    "ru": "Вид сбоку не расположен слева или справа от главного вида"
+  },
+  "Profil ko'rinish yo'qligi sabab joylashuv tekshirilmadi": {
+    "en": "Arrangement not checked because side view is missing",
+    "ru": "Расположение не проверено из-за отсутствия вида сбоку"
+  },
+  "Progress": {
+    "en": "Progress",
+    "ru": "Прогресс"
+  },
+  "Proyeksiya nomlari noaniq; o'qituvchi tekshiruvi kerak.": {
+    "en": "Projection labels are uncertain; teacher review is required.",
+    "ru": "Названия проекций неоднозначны; требуется проверка преподавателем."
+  },
+  "Proyeksiya, o'lcham, chiziqlar, aniqlik va standartlarga rioya qilish kesimida.": {
+    "en": "By projection, dimensioning, line types, accuracy and compliance with standards.",
+    "ru": "По проекциям, размерам, типам линий, точности и соблюдению стандартов."
+  },
+  "Proyeksiyalar soni": {
+    "en": "Number of projections",
+    "ru": "Количество проекций"
+  },
+  "Proyeksiyalar soni juda kam topildi; joylashuvni aniqlash ishonchliligi past bo'lishi mumkin.": {
+    "en": "Too few projections detected; layout detection may be unreliable.",
+    "ru": "Обнаружено слишком мало проекций; распознавание расположения может быть ненадёжным."
+  },
+  "Proyeksiyalar soni juda ko'p topildi; ortiqcha ramka yoki qo'shilib ketish xatosi bo'lishi mumkin.": {
+    "en": "Too many projections detected; extra boxes or merging errors are possible.",
+    "ru": "Обнаружено слишком много проекций; возможны лишние рамки или ошибки объединения."
+  },
+  "Proyeksiyalar soni yoki joylashuvi bo'yicha kamchiliklar bor.": {
+    "en": "There are issues with the number or arrangement of projections.",
+    "ru": "Есть недостатки в количестве или расположении проекций."
+  },
+  "Proyeksiyalar to'liqligi va joylashuvi": {
+    "en": "Completeness and layout of projections",
+    "ru": "Полнота и расположение проекций"
+  },
+  "Proyeksiyalarda qirqim bajarilganligi": {
+    "en": "Sections in projections",
+    "ru": "Разрезы на проекциях"
+  },
+  "Qabul yili": {
+    "en": "Admission year",
+    "ru": "Год поступления"
+  },
+  "Qaysi o'rganish usullari siz uchun samaraliroq?": {
+    "en": "Which learning methods work best for you?",
+    "ru": "Какие методы обучения наиболее эффективны для вас?"
+  },
+  "Qayta embedding": {
+    "en": "Regenerate embeddings",
+    "ru": "Пересоздать эмбеддинги"
+  },
+  "Qayta ishlangan": {
+    "en": "Reprocessed",
+    "ru": "Обработано повторно"
+  },
+  "Qayta ishlanmoqda": {
+    "en": "Reprocessing",
+    "ru": "Повторная обработка"
+  },
+  "Qayta ishlanmoqda...": {
+    "en": "Reprocessing...",
+    "ru": "Повторная обработка..."
+  },
+  "Qayta ishlash": {
+    "en": "Reprocess",
+    "ru": "Повторно обработать"
+  },
+  "Qayta ishlash navbatga qo'yildi. Job #{0}": {
+    "en": "Reprocessing queued. Job #{0}",
+    "ru": "Повторная обработка в очереди. Задача №{0}"
+  },
+  "Qayta ochish": {
+    "en": "Reopen",
+    "ru": "Открыть снова"
+  },
+  "Qayta urinish": {
+    "en": "Retry",
+    "ru": "Повторить"
+  },
+  "Qidirish": {
+    "en": "Search",
+    "ru": "Поиск"
+  },
+  "Qidiruv yoki filtrlarni o'zgartiring.": {
+    "en": "Change the search or filters.",
+    "ru": "Измените запрос или фильтры."
+  },
+  "Qirqim va shtrixovka sifati": {
+    "en": "Section and hatching quality",
+    "ru": "Качество разрезов и штриховки"
+  },
+  "Qirqim yoki shtrixovka topilmadi. Keyingi modul qirqim talab qilingan-qilinmaganini tekshiradi.": {
+    "en": "No section or hatching detected. The next module checks whether a section was required.",
+    "ru": "Разрез или штриховка не обнаружены. Следующий модуль проверяет, требовался ли разрез."
+  },
+  "Qirqim/shtrixlash sifati yoki aniqlanishida muammo bor.": {
+    "en": "There are issues with section or hatching quality or detection.",
+    "ru": "Есть проблемы с качеством или распознаванием разреза и штриховки."
+  },
+  "Qo'lda yaratilgan": {
+    "en": "Created manually",
+    "ru": "Создано вручную"
+  },
+  "Qoniqarli": {
+    "en": "Satisfactory",
+    "ru": "Удовлетворительно"
+  },
+  "Qoniqarli+": {
+    "en": "Satisfactory+",
+    "ru": "Удовлетворительно+"
+  },
+  "Qoniqarsiz": {
+    "en": "Unsatisfactory",
+    "ru": "Неудовлетворительно"
+  },
+  "RAG monitoring ma'lumotlari yuklanmadi.": {
+    "en": "Could not load RAG monitoring data.",
+    "ru": "Не удалось загрузить данные мониторинга RAG."
+  },
+  "RAG uchun tayyor": {
+    "en": "Ready for RAG",
+    "ru": "Готово для RAG"
+  },
+  "Ramka + burchak shtampi": {
+    "en": "Border and title block",
+    "ru": "Рамка и основная надпись"
+  },
+  "Rasmning aniqligi past yoki biroz xira ko'rinadi": {
+    "en": "Image resolution is low or appears slightly blurred",
+    "ru": "Разрешение изображения низкое или изображение слегка размыто"
+  },
+  "Real backend ma'lumotlari": {
+    "en": "Live server data",
+    "ru": "Актуальные данные сервера"
+  },
+  "Reference": {
+    "en": "Reference",
+    "ru": "Эталон"
+  },
+  "Reference PDF": {
+    "en": "Reference PDF",
+    "ru": "Эталонный PDF"
+  },
+  "Reference fayl": {
+    "en": "Reference file",
+    "ru": "Эталонный файл"
+  },
+  "Reference fayl preview qilib bo'lmadi. Yuqoridagi “Reference faylni ochish” tugmasi orqali ko'ring.": {
+    "en": "Could not preview the reference file. Use Open reference file above.",
+    "ru": "Не удалось открыть предпросмотр эталона. Используйте кнопку «Открыть эталонный файл» выше."
+  },
+  "Reference faylni ochish": {
+    "en": "Open reference file",
+    "ru": "Открыть эталонный файл"
+  },
+  "Reference file": {
+    "en": "Reference file",
+    "ru": "Эталонный файл"
+  },
+  "Reference projection_boxes": {
+    "en": "Reference projection boxes",
+    "ru": "Области эталонных проекций"
+  },
+  "Reference projections": {
+    "en": "Reference projections",
+    "ru": "Эталонные проекции"
+  },
+  "Reja bo'yicha yordam": {
+    "en": "Plan assistance",
+    "ru": "Помощь с планом"
+  },
+  "Reja yaratish uchun barcha majburiy savollarga javob bering.": {
+    "en": "Answer all required questions to create a plan.",
+    "ru": "Ответьте на все обязательные вопросы для создания плана."
+  },
+  "Rejadagi vazifalar davomiyligi shu javobga moslashtiriladi.": {
+    "en": "Planned task durations will follow this answer.",
+    "ru": "Длительность задач в плане будет адаптирована к ответу."
+  },
+  "Rejani yangilash": {
+    "en": "Update plan",
+    "ru": "Обновить план"
+  },
+  "Rejim": {
+    "en": "Mode",
+    "ru": "Режим"
+  },
+  "Rejimlar": {
+    "en": "Modes",
+    "ru": "Режимы"
+  },
+  "Rejimlar bo'yicha rubrika profili": {
+    "en": "Rubric profile by mode",
+    "ru": "Профиль критериев по режимам"
+  },
+  "Reprocess": {
+    "en": "Reprocess",
+    "ru": "Повторная обработка"
+  },
+  "Reprocess qilish": {
+    "en": "Reprocess",
+    "ru": "Обработать повторно"
+  },
+  "Rubrika mezonlari bo'yicha o'rtacha natija (%)": {
+    "en": "Mean score by rubric criterion (%)",
+    "ru": "Средний результат по критериям (%)"
+  },
+  "Rubrika mezonlari tahlili": {
+    "en": "Rubric criteria analysis",
+    "ru": "Анализ критериев оценивания"
+  },
+  "Sana": {
+    "en": "Date",
+    "ru": "Дата"
+  },
+  "Sana:": {
+    "en": "Date:",
+    "ru": "Дата:"
+  },
+  "Saqlanmoqda...": {
+    "en": "Saving...",
+    "ru": "Сохранение..."
+  },
+  "Saqlash": {
+    "en": "Save",
+    "ru": "Сохранить"
+  },
+  "Saqlash va login/parol berish": {
+    "en": "Save and issue credentials",
+    "ru": "Сохранить и выдать логин/пароль"
+  },
+  "Savol-javob va muhokama": {
+    "en": "Questions and discussion",
+    "ru": "Вопросы и обсуждение"
+  },
+  "Scoring": {
+    "en": "Scoring",
+    "ru": "Оценивание"
+  },
+  "Scoring version": {
+    "en": "Scoring version",
+    "ru": "Версия оценивания"
+  },
+  "Semantik qidiruv bajarilmadi.": {
+    "en": "Semantic search failed.",
+    "ru": "Семантический поиск не выполнен."
+  },
+  "Semantik qidiruv testi": {
+    "en": "Semantic search test",
+    "ru": "Тест семантического поиска"
+  },
+  "Semantik qidiruvda qatnashadi": {
+    "en": "Included in semantic search",
+    "ru": "Участвует в семантическом поиске"
+  },
+  "Seshanba": {
+    "en": "Tuesday",
+    "ru": "Вторник"
+  },
+  "Shanba": {
+    "en": "Saturday",
+    "ru": "Суббота"
+  },
+  "Shaxsiy rejani yaratib bo'lmadi.": {
+    "en": "Could not create a personal plan.",
+    "ru": "Не удалось создать личный план."
+  },
+  "Shaxsiy tayyorlanish rejasi": {
+    "en": "Personal learning plan",
+    "ru": "Индивидуальный план подготовки"
+  },
+  "Shtrix/yashirin chiziqlar belgi juda kam": {
+    "en": "Very little dashed or hidden line evidence",
+    "ru": "Очень мало признаков штриховых или невидимых линий"
+  },
+  "Shtrixovka chiziqlari burchagi yetarli darajada bir xil emas": {
+    "en": "Hatching line angles are not sufficiently consistent",
+    "ru": "Углы линий штриховки недостаточно одинаковы"
+  },
+  "Shtrixovka chiziqlari oralig'i muntazamligi to'liq baholanmadi": {
+    "en": "Hatching spacing regularity could not be fully assessed",
+    "ru": "Равномерность шага штриховки оценена не полностью"
+  },
+  "Shtrixovka chiziqlari oralig'i notekis": {
+    "en": "Hatching spacing is uneven",
+    "ru": "Шаг штриховки неравномерен"
+  },
+  "Shtrixovka diagonallari yetarli darajada parallel emas": {
+    "en": "Hatching diagonals are not sufficiently parallel",
+    "ru": "Линии штриховки недостаточно параллельны"
+  },
+  "Shtrixovka qamrovi juda kichik yoki juda katta ko'rinadi": {
+    "en": "Hatching coverage appears too small or too large",
+    "ru": "Область штриховки слишком мала или велика"
+  },
+  "Shu urinishni ko'rish": {
+    "en": "View this attempt",
+    "ru": "Посмотреть эту попытку"
+  },
+  "Sinov AI": {
+    "en": "Test AI",
+    "ru": "Тестовый ИИ"
+  },
+  "Siz 2 ta urinishni yakunlagansiz. Limit tugagan.": {
+    "en": "You have completed both attempts. The limit has been reached.",
+    "ru": "Вы завершили обе попытки. Лимит исчерпан."
+  },
+  "Siz uchun hozir eng muhim bo'lgan bitta maqsadni tanlang.": {
+    "en": "Choose your most important goal at present.",
+    "ru": "Выберите одну наиболее важную для вас цель."
+  },
+  "Sizda": {
+    "en": "You have",
+    "ru": "У вас"
+  },
+  "So'nggi diagnostika xulosasi": {
+    "en": "Latest diagnostic summary",
+    "ru": "Последнее диагностическое заключение"
+  },
+  "Status": {
+    "en": "Status",
+    "ru": "Статус"
+  },
+  "Status:": {
+    "en": "Status:",
+    "ru": "Статус:"
+  },
+  "Storage kvotasi": {
+    "en": "Storage quota",
+    "ru": "Квота хранилища"
+  },
+  "Student projection_boxes": {
+    "en": "Student projection boxes",
+    "ru": "Области проекций студента"
+  },
+  "Submission #": {
+    "en": "Submission #",
+    "ru": "Работа №"
+  },
+  "Submission tafsilotlari": {
+    "en": "Submission details",
+    "ru": "Подробности работы"
+  },
+  "Submissions": {
+    "en": "Submissions",
+    "ru": "Отправленные работы"
+  },
+  "Tahlil filtrlari": {
+    "en": "Analysis filters",
+    "ru": "Фильтры анализа"
+  },
+  "Tahrirlash": {
+    "en": "Edit",
+    "ru": "Редактировать"
+  },
+  "Tajriba": {
+    "en": "Experimental",
+    "ru": "Экспериментальная"
+  },
+  "Tajriba guruhi": {
+    "en": "Experimental group",
+    "ru": "Экспериментальная группа"
+  },
+  "Tajriba guruhi AI Mentor'dan foydalanadi; nazorat guruhida AI Mentor yopiq bo'ladi.": {
+    "en": "The experimental group uses AI Mentor; AI Mentor is disabled for the control group.",
+    "ru": "Экспериментальная группа использует ИИ-наставника; для контрольной он отключён."
+  },
+  "Tajriba turi": {
+    "en": "Experiment type",
+    "ru": "Тип эксперимента"
+  },
+  "Tajriba turi belgilanmagan": {
+    "en": "Experiment type unspecified",
+    "ru": "Тип эксперимента не указан"
+  },
+  "Tajriba va nazorat guruhi statistikasi": {
+    "en": "Experimental and control group statistics",
+    "ru": "Статистика экспериментальной и контрольной групп"
+  },
+  "Tajriba va nazorat guruhlari natijasi": {
+    "en": "Experimental and control group results",
+    "ru": "Результаты экспериментальной и контрольной групп"
+  },
+  "Tajriba-sinov boshidagi va yakunidagi o'rtacha ballar taqqoslanadi.": {
+    "en": "Mean scores at the beginning and end of the experiment are compared.",
+    "ru": "Сравниваются средние баллы в начале и конце эксперимента."
+  },
+  "Tajriba-sinov turi": {
+    "en": "Experiment type",
+    "ru": "Тип эксперимента"
+  },
+  "Talaba": {
+    "en": "Student",
+    "ru": "Студент"
+  },
+  "Talaba #{0}": {
+    "en": "Student #{0}",
+    "ru": "Студент №{0}"
+  },
+  "Talaba +": {
+    "en": "Student +",
+    "ru": "Студент +"
+  },
+  "Talaba + topshiriq": {
+    "en": "Student + assignment",
+    "ru": "Студент + задание"
+  },
+  "Talaba + topshiriq kesimida eng yaxshi natijalar": {
+    "en": "Best results by student and assignment",
+    "ru": "Лучшие результаты по студентам и заданиям"
+  },
+  "Talaba ID": {
+    "en": "Student ID",
+    "ru": "ID студента"
+  },
+  "Talaba autentifikatsiya tokeni topilmadi.": {
+    "en": "Student authentication token not found.",
+    "ru": "Токен аутентификации студента не найден."
+  },
+  "Talaba bloklandi.": {
+    "en": "Student blocked.",
+    "ru": "Студент заблокирован."
+  },
+  "Talaba chizmasi URL/path topilmadi.": {
+    "en": "Drawing file URL or path not found.",
+    "ru": "URL или путь к чертежу студента не найден."
+  },
+  "Talaba faol bo'lsin": {
+    "en": "Student is active",
+    "ru": "Студент активен"
+  },
+  "Talaba faollashtirildi.": {
+    "en": "Student activated.",
+    "ru": "Студент активирован."
+  },
+  "Talaba faqat ustoz bergan login-parol bilan kiradi, topshiriqni ko'radi va 2 martagacha chizma yuklaydi.": {
+    "en": "Students sign in with teacher-issued credentials, view assignments and upload drawings up to twice.",
+    "ru": "Студент входит с выданными преподавателем данными, просматривает задания и может загрузить чертёж до двух раз."
+  },
+  "Talaba kabineti": {
+    "en": "Student workspace",
+    "ru": "Кабинет студента"
+  },
+  "Talaba login yoki paroli noto'g'ri.": {
+    "en": "Incorrect student login or password.",
+    "ru": "Неверный логин или пароль студента."
+  },
+  "Talaba ma'lumotlari yangilandi.": {
+    "en": "Student information updated.",
+    "ru": "Данные студента обновлены."
+  },
+  "Talaba o'chirildi.": {
+    "en": "Student deleted.",
+    "ru": "Студент удалён."
+  },
+  "Talaba paneli": {
+    "en": "Student panel",
+    "ru": "Панель студента"
+  },
+  "Talaba qo'shildi. Login/parolni nusxalab talabaga bering.": {
+    "en": "Student added. Copy the login and password and give them to the student.",
+    "ru": "Студент добавлен. Скопируйте логин и пароль и передайте студенту."
+  },
+  "Talaba qo'shish": {
+    "en": "Add student",
+    "ru": "Добавить студента"
+  },
+  "Talaba qo'shish, login/parol generatsiya qilish, topshiriq yaratish va AI natijalarini ko'rish.": {
+    "en": "Add students, generate credentials, create assignments and view AI results.",
+    "ru": "Добавляйте студентов, создавайте логины и пароли, назначайте задания и просматривайте результаты ИИ."
+  },
+  "Talaba qo'shishda xatolik yuz berdi.": {
+    "en": "Could not add student.",
+    "ru": "Не удалось добавить студента."
+  },
+  "Talaba sifatida kirish": {
+    "en": "Sign in as student",
+    "ru": "Войти как студент"
+  },
+  "Talaba tafsilotlari": {
+    "en": "Student details",
+    "ru": "Данные студента"
+  },
+  "Talaba yuklagan chizma": {
+    "en": "Student's submitted drawing",
+    "ru": "Чертёж студента"
+  },
+  "Talaba, topshiriq yoki ID bo'yicha qidirish...": {
+    "en": "Search by student, assignment or ID...",
+    "ru": "Поиск по студенту, заданию или ID..."
+  },
+  "Talaba:": {
+    "en": "Student:",
+    "ru": "Студент:"
+  },
+  "Talaba: {0}": {
+    "en": "Students: {0}",
+    "ru": "Студенты: {0}"
+  },
+  "Talabalar": {
+    "en": "Students",
+    "ru": "Студенты"
+  },
+  "Talabalar kesimidagi natijalar xaritasi": {
+    "en": "Student result heatmap",
+    "ru": "Тепловая карта результатов студентов"
+  },
+  "Talabalar ma'lumotlarini olishda xatolik yuz berdi.": {
+    "en": "Could not load student information.",
+    "ru": "Не удалось получить данные студентов."
+  },
+  "Talabalar natijalari va diagrammalar tayyorlanmoqda.": {
+    "en": "Preparing student results and charts.",
+    "ru": "Подготовка результатов студентов и диаграмм."
+  },
+  "Talabalar o'rtacha natijasi": {
+    "en": "Mean student score",
+    "ru": "Средний результат студентов"
+  },
+  "Talabalar o'rtacha natijasi oralig'i": {
+    "en": "Range of student average scores",
+    "ru": "Диапазон средних результатов студентов"
+  },
+  "Talabalar topilmadi.": {
+    "en": "No students found.",
+    "ru": "Студенты не найдены."
+  },
+  "Talabalar yuborgan eng oxirgi urinishlar.": {
+    "en": "Latest student submissions.",
+    "ru": "Последние попытки студентов."
+  },
+  "Talabalar: {0} • Natijalar: {1}": {
+    "en": "Students: {0} • Results: {1}",
+    "ru": "Студенты: {0} • Результаты: {1}"
+  },
+  "Talabalarga biriktirish": {
+    "en": "Assign to students",
+    "ru": "Назначить студентам"
+  },
+  "Talabalarni backend bazasiga biriktiring, login/parol bering va ularning progressini kuzating.": {
+    "en": "Add students to the database, issue credentials and track their progress.",
+    "ru": "Добавляйте студентов в базу, выдавайте логины и пароли и отслеживайте прогресс."
+  },
+  "Talabani o'chirishda xatolik yuz berdi.": {
+    "en": "Could not delete student.",
+    "ru": "Не удалось удалить студента."
+  },
+  "Talabani o'chirmoqchimisiz?": {
+    "en": "Delete this student?",
+    "ru": "Удалить этого студента?"
+  },
+  "Talabani tahrirlash": {
+    "en": "Edit student",
+    "ru": "Редактировать студента"
+  },
+  "Talabani yangilashda xatolik yuz berdi.": {
+    "en": "Student update failed.",
+    "ru": "Ошибка обновления студента."
+  },
+  "Tanlandi:": {
+    "en": "Selected:",
+    "ru": "Выбрано:"
+  },
+  "Tanlangan fayl": {
+    "en": "Selected file",
+    "ru": "Выбранный файл"
+  },
+  "Tanlangan filtrlar bir-biriga mos kelmadi. Boshqa guruh, talaba yoki tajriba turini tanlang.": {
+    "en": "Selected filters do not match. Choose another group, student or experiment type.",
+    "ru": "Выбранные фильтры несовместимы. Выберите другую группу, студента или тип эксперимента."
+  },
+  "Tanlangan kesim bo'yicha real natijalardan avtomatik shakllangan qisqa tahlil.": {
+    "en": "Brief analysis generated automatically from actual results for the selected filter.",
+    "ru": "Краткий анализ, автоматически сформированный по реальным результатам выбранной выборки."
+  },
+  "Tanlangan talaba": {
+    "en": "Selected student",
+    "ru": "Выбранный студент"
+  },
+  "Tanlangan talaba yoki guruhning har ikki baholash rejimidagi o'rtacha ballari va baholangan natijalar soni.": {
+    "en": "Mean scores and counts of assessed results in both modes for the selected student or group.",
+    "ru": "Средние баллы и количество оценённых работ по обоим режимам для выбранного студента или группы."
+  },
+  "Tanlangan talabalar": {
+    "en": "Selected students",
+    "ru": "Выбранные студенты"
+  },
+  "Task #": {
+    "en": "Task #",
+    "ru": "Задание №"
+  },
+  "Task ID:": {
+    "en": "Task ID:",
+    "ru": "ID задания:"
+  },
+  "Task matni ishlatildi": {
+    "en": "Task text applied",
+    "ru": "Текст задания учтён"
+  },
+  "Task text applied": {
+    "en": "Task text applied",
+    "ru": "Текст задания учтён"
+  },
+  "Tayyor": {
+    "en": "Ready",
+    "ru": "Готово"
+  },
+  "Teacher panel • FastAPI backend": {
+    "en": "Teacher panel • FastAPI backend",
+    "ru": "Кабинет преподавателя • сервер FastAPI"
+  },
+  "Tekshirilmoqda...": {
+    "en": "Checking...",
+    "ru": "Проверка..."
+  },
+  "Tekshiruv oralig'i:": {
+    "en": "Check interval:",
+    "ru": "Интервал проверки:"
+  },
+  "Tekshiruv oralig'i: {0} soniya": {
+    "en": "Check interval: {0} sec",
+    "ru": "Интервал проверки: {0} с"
+  },
+  "Test va o'zini tekshirish": {
+    "en": "Tests and self-assessment",
+    "ru": "Тесты и самопроверка"
+  },
+  "Texnik ma'lumotlar": {
+    "en": "Technical details",
+    "ru": "Технические данные"
+  },
+  "Tezkor amallar": {
+    "en": "Quick actions",
+    "ru": "Быстрые действия"
+  },
+  "Til": {
+    "en": "Language",
+    "ru": "Язык"
+  },
+  "Tizimga kirish": {
+    "en": "Sign in",
+    "ru": "Войти в систему"
+  },
+  "To'liq texnik JSON": {
+    "en": "Full technical JSON",
+    "ru": "Полный технический JSON"
+  },
+  "Topilgan manbalar": {
+    "en": "Sources found",
+    "ru": "Найденные источники"
+  },
+  "Topilgan natijalar": {
+    "en": "Results found",
+    "ru": "Найденные результаты"
+  },
+  "Topshirilmagan": {
+    "en": "Not submitted",
+    "ru": "Не отправлено"
+  },
+  "Topshiriq": {
+    "en": "Assignment",
+    "ru": "Задание"
+  },
+  "Topshiriq #{0}": {
+    "en": "Assignment #{0}",
+    "ru": "Задание №{0}"
+  },
+  "Topshiriq faol": {
+    "en": "Assignment active",
+    "ru": "Задание активно"
+  },
+  "Topshiriq izoh fayli": {
+    "en": "Assignment instruction file",
+    "ru": "Файл с указаниями к заданию"
+  },
+  "Topshiriq ma'lumotlarini yuklashda xatolik": {
+    "en": "Could not load assignment information",
+    "ru": "Ошибка загрузки данных задания"
+  },
+  "Topshiriq nomi": {
+    "en": "Assignment name",
+    "ru": "Название задания"
+  },
+  "Topshiriq nomi, izoh yoki ID bo'yicha qidirish...": {
+    "en": "Search assignment name, instructions or ID...",
+    "ru": "Поиск по названию, пояснению или ID задания..."
+  },
+  "Topshiriq o'chirildi": {
+    "en": "Assignment deleted",
+    "ru": "Задание удалено"
+  },
+  "Topshiriq rejimi": {
+    "en": "Assignment mode",
+    "ru": "Режим задания"
+  },
+  "Topshiriq tafsiloti": {
+    "en": "Assignment details",
+    "ru": "Подробности задания"
+  },
+  "Topshiriq talabiga moslik": {
+    "en": "Task compliance",
+    "ru": "Соответствие заданию"
+  },
+  "Topshiriq talabini tushunish": {
+    "en": "Understand assignment requirements",
+    "ru": "Понимание требований задания"
+  },
+  "Topshiriq talablariga to'liq moslik kuzatilmadi.": {
+    "en": "Full compliance with assignment requirements was not observed.",
+    "ru": "Полное соответствие требованиям задания не установлено."
+  },
+  "Topshiriq topilmadi": {
+    "en": "Assignment not found",
+    "ru": "Задание не найдено"
+  },
+  "Topshiriq topilmadi.": {
+    "en": "Assignment not found.",
+    "ru": "Задание не найдено."
+  },
+  "Topshiriq yangilandi": {
+    "en": "Assignment updated",
+    "ru": "Задание обновлено"
+  },
+  "Topshiriq yaratildi": {
+    "en": "Assignment created",
+    "ru": "Задание создано"
+  },
+  "Topshiriq yaratish": {
+    "en": "Create assignment",
+    "ru": "Создать задание"
+  },
+  "Topshiriq yaratishda xatolik bor": {
+    "en": "Could not create assignment",
+    "ru": "Ошибка создания задания"
+  },
+  "Topshiriq yuborganlar": {
+    "en": "Students who submitted assignments",
+    "ru": "Студенты, отправившие задания"
+  },
+  "Topshiriq, talaba ismi, ID yoki rejim bo'yicha qidiring.": {
+    "en": "Search by assignment, student name, ID or mode.",
+    "ru": "Поиск по заданию, имени студента, ID или режиму."
+  },
+  "Topshiriqda o'lcham qo'yish talab qilingan, lekin o'lcham qo'yish belgisi topilmadi": {
+    "en": "Dimensioning was required but no evidence was found",
+    "ru": "Требовалось нанесение размеров, но признаки не найдены"
+  },
+  "Topshiriqda qirqim/kesim talab qilingan, lekin belgi topilmadi": {
+    "en": "A section was required but no evidence was found",
+    "ru": "Требовался разрез или сечение, но признаки не найдены"
+  },
+  "Topshiriqda yaqqol tasvir talab qilingan, lekin topilmadi": {
+    "en": "A pictorial view was required but not detected",
+    "ru": "Требовалось наглядное изображение, но оно не обнаружено"
+  },
+  "Topshiriqlar": {
+    "en": "Assignments",
+    "ru": "Задания"
+  },
+  "Topshiriqlar ro'yxati": {
+    "en": "Assignment list",
+    "ru": "Список заданий"
+  },
+  "Topshiriqlar soni": {
+    "en": "Number of assignments",
+    "ru": "Количество заданий"
+  },
+  "Topshiriqlar, biriktirilgan talabalar, AI urinishlar va natijalar bitta joyda.": {
+    "en": "Assignments, assigned students, AI attempts and results in one place.",
+    "ru": "Задания, назначенные студенты, попытки и результаты ИИ в одном месте."
+  },
+  "Topshiriqlarga o'tish": {
+    "en": "Go to assignments",
+    "ru": "Перейти к заданиям"
+  },
+  "Topshiriqlarni o'z vaqtida bajarish": {
+    "en": "Complete assignments on time",
+    "ru": "Выполнять задания вовремя"
+  },
+  "Topshiriqlarni yuklashda xatolik": {
+    "en": "Could not load assignments",
+    "ru": "Ошибка загрузки заданий"
+  },
+  "Topshiriqlarni yuklashda xatolik yuz berdi": {
+    "en": "Could not load assignments",
+    "ru": "Ошибка загрузки заданий"
+  },
+  "Topshiriqni o'chirishda xatolik": {
+    "en": "Could not delete assignment",
+    "ru": "Ошибка удаления задания"
+  },
+  "Topshiriqni o'chirmoqchimisiz?": {
+    "en": "Delete this assignment?",
+    "ru": "Удалить это задание?"
+  },
+  "Topshiriqni tahrirlash": {
+    "en": "Edit assignment",
+    "ru": "Редактировать задание"
+  },
+  "Topshiriqni yangilashda xatolik": {
+    "en": "Assignment update failed",
+    "ru": "Ошибка обновления задания"
+  },
+  "Topshiriqqa bog'lash": {
+    "en": "Link to assignment",
+    "ru": "Связать с заданием"
+  },
+  "Tugallangan topshiriqlar": {
+    "en": "Completed assignments",
+    "ru": "Завершённые задания"
+  },
+  "Tugallangan:": {
+    "en": "Completed:",
+    "ru": "Завершено:"
+  },
+  "Tugallangan: {0}": {
+    "en": "Completed: {0}",
+    "ru": "Завершено: {0}"
+  },
+  "Turini tanlang": {
+    "en": "Select type",
+    "ru": "Выберите тип"
+  },
+  "Umumiy ball": {
+    "en": "Total score",
+    "ru": "Общий балл"
+  },
+  "Umumiy material": {
+    "en": "General material",
+    "ru": "Общий материал"
+  },
+  "Umumiy material shu o'qituvchining barcha talabalariga RAG kontekstida ko'rinadi.": {
+    "en": "General materials are visible in the RAG context for all students of this teacher.",
+    "ru": "Общие материалы доступны в контексте RAG всем студентам этого преподавателя."
+  },
+  "Umumiy materiallar": {
+    "en": "General materials",
+    "ru": "Общие материалы"
+  },
+  "Umumiy o'rtacha": {
+    "en": "Overall mean",
+    "ru": "Общее среднее"
+  },
+  "Umumiy o'sish": {
+    "en": "Overall improvement",
+    "ru": "Общий прирост"
+  },
+  "Umumiy progress": {
+    "en": "Overall progress",
+    "ru": "Общий прогресс"
+  },
+  "Urinish": {
+    "en": "Attempt",
+    "ru": "Попытка"
+  },
+  "Urinish holati": {
+    "en": "Attempt status",
+    "ru": "Статус попытки"
+  },
+  "Urinish:": {
+    "en": "Attempt:",
+    "ru": "Попытка:"
+  },
+  "Urinishlar": {
+    "en": "Attempts",
+    "ru": "Попытки"
+  },
+  "Urinishlar taqqoslanishi": {
+    "en": "Attempt comparison",
+    "ru": "Сравнение попыток"
+  },
+  "Urinishlar: {0} • O'rtacha: {1}/100": {
+    "en": "Attempts: {0} • Mean: {1}/100",
+    "ru": "Попытки: {0} • Среднее: {1}/100"
+  },
+  "Urinishlar: {0}, baholangan: {1}": {
+    "en": "Attempts: {0}, assessed: {1}",
+    "ru": "Попытки: {0}, оценено: {1}"
+  },
+  "Ushbu bo'lim faqat tajriba guruhi talabalari uchun mavjud.": {
+    "en": "This section is available only to experimental-group students.",
+    "ru": "Раздел доступен только студентам экспериментальной группы."
+  },
+  "Ushbu ma'lumotlar Analytics chartlarida davr va hafta bo'yicha dinamikani to'g'ri chiqaradi.": {
+    "en": "These fields ensure accurate period and weekly trends in analytics charts.",
+    "ru": "Эти данные обеспечивают корректную динамику по периоду и неделе на диаграммах."
+  },
+  "Ushbu topshiriqda": {
+    "en": "In this assignment",
+    "ru": "В этом задании"
+  },
+  "Ushbu topshiriqda {0} ta kutilayotgan va {1} ta xatolik holati bor.": {
+    "en": "This assignment has {0} pending and {1} failed attempts.",
+    "ru": "В этом задании ожидают оценки {0} попыток, с ошибками — {1}."
+  },
+  "Ustki ko'rinish aniqlanmadi": {
+    "en": "Top view not detected",
+    "ru": "Вид сверху не обнаружен"
+  },
+  "Ustki ko'rinish old ko'rinish bilan vertikal o'qda yetarli mos emas": {
+    "en": "Top view is insufficiently aligned vertically with the front view",
+    "ru": "Вид сверху недостаточно согласован с главным видом по вертикали"
+  },
+  "Ustki ko'rinish old ko'rinishga nisbatan noto'g'ri tomonda": {
+    "en": "Top view is on the wrong side of the front view",
+    "ru": "Вид сверху расположен с неверной стороны от главного вида"
+  },
+  "Ustki ko'rinish yo'qligi sabab joylashuv tekshirilmadi": {
+    "en": "Arrangement not checked because top view is missing",
+    "ru": "Расположение не проверено из-за отсутствия вида сверху"
+  },
+  "Vaqtni rejalashtirish": {
+    "en": "Time management",
+    "ru": "Планирование времени"
+  },
+  "Variantni tanlang": {
+    "en": "Select an option",
+    "ru": "Выберите вариант"
+  },
+  "Vazifa bajarildi deb belgilandi.": {
+    "en": "Task marked as completed.",
+    "ru": "Задание отмечено выполненным."
+  },
+  "Vazifa holatini yangilab bo'lmadi.": {
+    "en": "Could not update task status.",
+    "ru": "Не удалось обновить статус задачи."
+  },
+  "Vazifa qayta ochildi.": {
+    "en": "Task reopened.",
+    "ru": "Задача вновь открыта."
+  },
+  "Video tushuntirishlar": {
+    "en": "Video explanations",
+    "ru": "Видеообъяснения"
+  },
+  "Visible / drawing area box": {
+    "en": "Visible/drawing region box",
+    "ru": "Область изображения/чертежа"
+  },
+  "Xabarlar backendda saqlanadi. AI javobi real vaqtda bosqichma-bosqich ko'rsatiladi; xizmat vaqtincha ishlamasa zaxira javob qo'llanadi.": {
+    "en": "Messages are stored on the server. AI responses stream in real time; a fallback reply is used if the service is unavailable.",
+    "ru": "Сообщения сохраняются на сервере. Ответ ИИ отображается в реальном времени; при недоступности сервиса используется резервный ответ."
+  },
+  "Xabarni yuborib bo'lmadi.": {
+    "en": "Could not send message.",
+    "ru": "Не удалось отправить сообщение."
+  },
+  "Xatolik": {
+    "en": "Error",
+    "ru": "Ошибка"
+  },
+  "Xatolik bor. Console ni tekshiring.": {
+    "en": "An error occurred. Check the console.",
+    "ru": "Произошла ошибка. Проверьте консоль."
+  },
+  "Xatolik yuz berdi": {
+    "en": "An error occurred",
+    "ru": "Произошла ошибка"
+  },
+  "Xatolik/kutilmoqda": {
+    "en": "Error/pending",
+    "ru": "Ошибка/ожидание"
+  },
+  "Xatolik: {0}": {
+    "en": "Errors: {0}",
+    "ru": "Ошибки: {0}"
+  },
+  "Xush kelibsiz,": {
+    "en": "Welcome,",
+    "ru": "Добро пожаловать,"
+  },
+  "Yakshanba": {
+    "en": "Sunday",
+    "ru": "Воскресенье"
+  },
+  "Yakuniy": {
+    "en": "Final",
+    "ru": "Итоговый"
+  },
+  "Yakuniy nazorat": {
+    "en": "Final assessment",
+    "ru": "Итоговый контроль"
+  },
+  "Yakuniy o'rtacha": {
+    "en": "Final mean",
+    "ru": "Итоговое среднее"
+  },
+  "Yangi chat": {
+    "en": "New chat",
+    "ru": "Новый чат"
+  },
+  "Yangi chat boshlandi. Eski tarix backendda saqlanib qoldi.": {
+    "en": "New chat started. Previous history is saved on the server.",
+    "ru": "Новый чат начат. Предыдущая история сохранена на сервере."
+  },
+  "Yangi chatni boshlab bo'lmadi.": {
+    "en": "Could not start a new chat.",
+    "ru": "Не удалось начать новый чат."
+  },
+  "Yangi material yuklash": {
+    "en": "Upload new material",
+    "ru": "Загрузить новый материал"
+  },
+  "Yangi oynada ochish": {
+    "en": "Open in a new window",
+    "ru": "Открыть в новом окне"
+  },
+  "Yangi talaba qo'shish": {
+    "en": "Add new student",
+    "ru": "Добавить нового студента"
+  },
+  "Yangi talaba yaratildi:": {
+    "en": "New student created:",
+    "ru": "Создан новый студент:"
+  },
+  "Yangi topshiriq": {
+    "en": "New assignment",
+    "ru": "Новое задание"
+  },
+  "Yangilangan": {
+    "en": "Updated",
+    "ru": "Обновлено"
+  },
+  "Yangilanmoqda": {
+    "en": "Updating",
+    "ru": "Обновление"
+  },
+  "Yangilash": {
+    "en": "Refresh",
+    "ru": "Обновить"
+  },
+  "Yaqqol tasvir aniqlanmadi.": {
+    "en": "Pictorial view not detected.",
+    "ru": "Наглядное изображение не обнаружено."
+  },
+  "Yaqqol tasvir to'g'riligi": {
+    "en": "Pictorial view accuracy",
+    "ru": "Точность наглядного изображения"
+  },
+  "Yaqqol tasvirda qirqim bajarilganligi": {
+    "en": "Section in pictorial view",
+    "ru": "Разрез на наглядном изображении"
+  },
+  "Yaratildi:": {
+    "en": "Created:",
+    "ru": "Создано:"
+  },
+  "Yaxshi": {
+    "en": "Good",
+    "ru": "Хорошо"
+  },
+  "Yo'nalish": {
+    "en": "Field of study",
+    "ru": "Направление обучения"
+  },
+  "Yo'nalish:": {
+    "en": "Field of study:",
+    "ru": "Направление:"
+  },
+  "Yo'nalishi": {
+    "en": "Field of study",
+    "ru": "Направление"
+  },
+  "Yo'q": {
+    "en": "No",
+    "ru": "Нет"
+  },
+  "Yopish": {
+    "en": "Close",
+    "ru": "Закрыть"
+  },
+  "Yuborgan": {
+    "en": "Submitted",
+    "ru": "Отправили"
+  },
+  "Yuborgan talabalar": {
+    "en": "Students with submissions",
+    "ru": "Студенты, отправившие работы"
+  },
+  "Yuborgan talabalar progressi": {
+    "en": "Progress of students with submissions",
+    "ru": "Прогресс отправивших работы студентов"
+  },
+  "Yuborilgan tasklar ulushi": {
+    "en": "Share of submitted assignments",
+    "ru": "Доля отправленных заданий"
+  },
+  "Yuborilgan urinishlar": {
+    "en": "Submitted attempts",
+    "ru": "Отправленные попытки"
+  },
+  "Yuborilmagan": {
+    "en": "Not submitted",
+    "ru": "Не отправлено"
+  },
+  "Yuborish": {
+    "en": "Send",
+    "ru": "Отправить"
+  },
+  "Yubormagan": {
+    "en": "Not submitted",
+    "ru": "Не отправили"
+  },
+  "Yuklandi": {
+    "en": "Uploaded",
+    "ru": "Загружено"
+  },
+  "Yuklanmoqda...": {
+    "en": "Loading...",
+    "ru": "Загрузка..."
+  },
+  "Yuklash": {
+    "en": "Upload",
+    "ru": "Загрузить"
+  },
+  "Yuklash va AI navbatiga qo'yish": {
+    "en": "Upload and queue for AI assessment",
+    "ru": "Загрузить и поставить в очередь ИИ"
+  },
+  "Yuklash va chunklash": {
+    "en": "Upload and chunking",
+    "ru": "Загрузка и разбиение на фрагменты"
+  },
+  "Yuklash, chunklash va embedding holatini real vaqtda kuzating.": {
+    "en": "Track upload, chunking and embedding status in real time.",
+    "ru": "Отслеживайте загрузку, разбиение и создание эмбеддингов в реальном времени."
+  },
+  "Yuqori": {
+    "en": "High",
+    "ru": "Высокий"
+  },
+  "Zaxira reja": {
+    "en": "Fallback plan",
+    "ru": "Резервный план"
+  },
+  "asosiy proyeksiya": {
+    "en": "main projection",
+    "ru": "главная проекция"
+  },
+  "asosiy yozuv jadvali": {
+    "en": "title block",
+    "ru": "основная надпись"
+  },
+  "baholangan": {
+    "en": "assessed",
+    "ru": "оценено"
+  },
+  "bajarildi": {
+    "en": "completed",
+    "ru": "выполнено"
+  },
+  "ball": {
+    "en": "points",
+    "ru": "балл"
+  },
+  "ball, yakuniy natija esa": {
+    "en": "points, while the final result was",
+    "ru": "баллов, а итоговый результат —"
+  },
+  "ball.": {
+    "en": "points.",
+    "ru": "баллов."
+  },
+  "ballni tashkil etdi. Umumiy o'zgarish": {
+    "en": "points. Overall change",
+    "ru": "баллов. Общее изменение"
+  },
+  "belgi": {
+    "en": "evidence",
+    "ru": "признак"
+  },
+  "bo'yicha": {
+    "en": "by",
+    "ru": "по"
+  },
+  "bo'yicha jami": {
+    "en": "total for",
+    "ru": "всего по"
+  },
+  "daqiqa": {
+    "en": "min",
+    "ru": "мин"
+  },
+  "faol": {
+    "en": "active",
+    "ru": "активен"
+  },
+  "high": {
+    "en": "High",
+    "ru": "Высокая"
+  },
+  "ko'rinish": {
+    "en": "view",
+    "ru": "вид"
+  },
+  "ko'rinishlar": {
+    "en": "views",
+    "ru": "виды"
+  },
+  "login topilmadi": {
+    "en": "login not found",
+    "ru": "логин не найден"
+  },
+  "low": {
+    "en": "Low",
+    "ru": "Низкая"
+  },
+  "mavjud.": {
+    "en": "available.",
+    "ru": "доступно."
+  },
+  "medium": {
+    "en": "Medium",
+    "ru": "Средняя"
+  },
+  "muvaffaqiyatli ·": {
+    "en": "successful ·",
+    "ru": "успешно ·"
+  },
+  "nafar talaba topildi, ammo tanlangan kesimda hali baholangan topshiriq yo'q.": {
+    "en": "students found, but no assignments have been assessed in the selection.",
+    "ru": "студентов найдено, но в выбранной выборке ещё нет оценённых заданий."
+  },
+  "nafar talaba topildi. Ulardan": {
+    "en": "students found. Of these,",
+    "ru": "студентов найдено. Из них"
+  },
+  "nafar •": {
+    "en": "people •",
+    "ru": "чел. •"
+  },
+  "nafari kamida bitta baholangan natijaga ega.": {
+    "en": "have at least one assessed result.",
+    "ru": "имеют хотя бы один оценённый результат."
+  },
+  "natija": {
+    "en": "result",
+    "ru": "результат"
+  },
+  "o'lcham ·": {
+    "en": "dimension ·",
+    "ru": "размер ·"
+  },
+  "old ko'rinish": {
+    "en": "front view",
+    "ru": "вид спереди"
+  },
+  "p-value:": {
+    "en": "p-value:",
+    "ru": "p-значение:"
+  },
+  "profil ko'rinish": {
+    "en": "side view",
+    "ru": "вид сбоку"
+  },
+  "proyeksiya ramkasi": {
+    "en": "projection bounding box",
+    "ru": "рамка проекции"
+  },
+  "proyeksiyalar soni": {
+    "en": "number of projections",
+    "ru": "число проекций"
+  },
+  "qirqib olingan zona": {
+    "en": "cropped region",
+    "ru": "обрезанная область"
+  },
+  "qo'shilib ketgan": {
+    "en": "merged",
+    "ru": "объединённый"
+  },
+  "qo'shilib ketish": {
+    "en": "merging",
+    "ru": "объединение"
+  },
+  "soniya": {
+    "en": "sec",
+    "ru": "сек"
+  },
+  "ta": {
+    "en": "items",
+    "ru": "шт."
+  },
+  "ta biriktirilgan": {
+    "en": "assigned",
+    "ru": "назначено"
+  },
+  "ta kutilayotgan va": {
+    "en": "pending and",
+    "ru": "ожидающих и"
+  },
+  "ta xatolik holati bor.": {
+    "en": "errors.",
+    "ru": "ошибок."
+  },
+  "talaba": {
+    "en": "student",
+    "ru": "студент"
+  },
+  "talaba •": {
+    "en": "students •",
+    "ru": "студентов •"
+  },
+  "tugallangan": {
+    "en": "completed",
+    "ru": "завершено"
+  },
+  "urinish,": {
+    "en": "attempts,",
+    "ru": "попыток,"
+  },
+  "ustki ko'rinish": {
+    "en": "top view",
+    "ru": "вид сверху"
+  },
+  "xato": {
+    "en": "error",
+    "ru": "ошибка"
+  },
+  "xatolik": {
+    "en": "error",
+    "ru": "ошибка"
+  },
+  "yaqqol tasvir": {
+    "en": "pictorial view",
+    "ru": "наглядное изображение"
+  },
+  "yo'q": {
+    "en": "no",
+    "ru": "нет"
+  },
+  "{0} bosqichi": {
+    "en": "Stage: {0}",
+    "ru": "Этап: {0}"
+  },
+  "{0} daqiqa": {
+    "en": "{0} min",
+    "ru": "{0} мин"
+  },
+  "{0} davri": {
+    "en": "Period: {0}",
+    "ru": "Период: {0}"
+  },
+  "{0} faol, {1} bloklangan": {
+    "en": "Active: {0}, blocked: {1}",
+    "ru": "Активные: {0}, заблокированные: {1}"
+  },
+  "{0} guruhi": {
+    "en": "Group {0}",
+    "ru": "Группа {0}"
+  },
+  "{0} limit": {
+    "en": "Limit: {0}",
+    "ru": "Лимит: {0}"
+  },
+  "{0} mavzusi": {
+    "en": "Topic: {0}",
+    "ru": "Тема: {0}"
+  },
+  "{0} nafarida natija mavjud": {
+    "en": "{0} have results",
+    "ru": "У {0} есть результаты"
+  },
+  "{0} ta biriktirilgan": {
+    "en": "Assigned: {0}",
+    "ru": "Назначено: {0}"
+  },
+  "{0} ta talaba bazada bor": {
+    "en": "{0} students in the database",
+    "ru": "Студентов в базе: {0}"
+  },
+  "{0} task baholangan": {
+    "en": "Assessed: {0}",
+    "ru": "Оценено: {0}"
+  },
+  "{0} · Hujjat #{1}": {
+    "en": "{0} · Document #{1}",
+    "ru": "{0} · Документ №{1}"
+  },
+  "{0}-hafta": {
+    "en": "Week {0}",
+    "ru": "Неделя {0}"
+  },
+  "{0}-urinish": {
+    "en": "Attempt {0}",
+    "ru": "Попытка {0}"
+  },
+  "{0}/{1} baholangan": {
+    "en": "Assessed: {0}/{1}",
+    "ru": "Оценено: {0}/{1}"
+  },
+  "{0}/{1} topshiriq": {
+    "en": "Assignments: {0}/{1}",
+    "ru": "Задания: {0}/{1}"
+  },
+  "{0}: jami {1} nafar talaba topildi, ammo tanlangan kesimda hali baholangan topshiriq yo'q.": {
+    "en": "{0}: {1} students found, but there are no assessed assignments for this selection yet.",
+    "ru": "{0}: найдено студентов — {1}; в выбранной выборке пока нет оценённых заданий."
+  },
+  "{0}: jami {1} nafar talaba topildi. Ulardan {2} nafari kamida bitta baholangan natijaga ega.": {
+    "en": "{0}: {1} students found. Students with at least one assessed result: {2}.",
+    "ru": "{0}: найдено студентов — {1}. Хотя бы один оценённый результат имеют: {2}."
+  },
+  "· {0}-bet": {
+    "en": " · Page {0}",
+    "ru": " · Стр. {0}"
+  },
+  "” hujjati, uning chunklari va embeddinglari butunlay o'chiriladi. Bu amalni ortga qaytarib bo'lmaydi.": {
+    "en": "” and its chunks and embeddings will be permanently deleted. This cannot be undone.",
+    "ru": "» и его фрагменты и эмбеддинги будут удалены навсегда. Действие необратимо."
+  },
+  "• Farq: {0}": {
+    "en": " • Difference: {0}",
+    "ru": " • Разница: {0}"
+  },
+  "• {0}-hafta": {
+    "en": "• Week {0}",
+    "ru": "• Неделя {0}"
+  }
+}

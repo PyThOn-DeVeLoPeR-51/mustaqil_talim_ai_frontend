@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/provider";
 
 import { usePathname, useRouter } from "next/navigation";
 
@@ -11,6 +12,7 @@ type LogoutButtonProps = {
 };
 
 export function LogoutButton({ redirectTo = "/login", role }: LogoutButtonProps) {
+  const { t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -29,8 +31,7 @@ export function LogoutButton({ redirectTo = "/login", role }: LogoutButtonProps)
   }
 
   return (
-    <Button onClick={handleLogout}>
-      Chiqish
+    <Button onClick={handleLogout}>{t("Chiqish")}
     </Button>
   );
 }
