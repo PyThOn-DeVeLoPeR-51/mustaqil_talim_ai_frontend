@@ -1,3 +1,5 @@
+"use client";
+import { useI18n } from "@/i18n/provider";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -301,36 +303,36 @@ function normalizePreviewItems(
 }
 
 function PreviewBox({ item }: { item: PreviewItem }) {
+  const { t } = useI18n();
   const finalUrl = getFileUrl(item.url);
   const finalOpenUrl = getFileUrl(item.openUrl ?? item.url);
   return (
     <div className="space-y-2 rounded-xl border bg-background p-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="text-sm font-semibold">{item.title}</div>
+        <div className="text-sm font-semibold">{t(item.title)}</div>
         <Badge variant={finalUrl ? "outline" : "secondary"} className="text-xs">
-          {finalUrl ? item.badge ?? "Mavjud" : "Yo‘q"}
+          {finalUrl ? item.badge ?? t("Mavjud") : t("Yo‘q")}
         </Badge>
       </div>
 
       {finalUrl ? (
         <div className="overflow-hidden rounded-lg border bg-muted/30">
           {isPdfFileUrl(finalUrl) ? (
-            <iframe src={finalUrl} className="h-[520px] w-full" title={item.title} />
+            <iframe src={finalUrl} className="h-[520px] w-full" title={t(item.title)} />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={finalUrl} alt={item.title} className="max-h-[520px] w-full object-contain" />
+            <img src={finalUrl} alt={t(item.title)} className="max-h-[520px] w-full object-contain" />
           )}
         </div>
       ) : (
         <div className="flex aspect-video items-center justify-center rounded-lg border bg-muted/30 px-4 text-center text-sm text-muted-foreground">
-          {item.hint}
+          {t(item.hint)}
         </div>
       )}
 
       {finalOpenUrl ? (
         <div className="flex justify-end text-xs">
-          <a href={finalOpenUrl} target="_blank" rel="noreferrer" className="whitespace-nowrap text-blue-600 hover:underline">
-            Yangi oynada ochish
+          <a href={finalOpenUrl} target="_blank" rel="noreferrer" className="whitespace-nowrap text-blue-600 hover:underline">{t("Yangi oynada ochish")}
           </a>
         </div>
       ) : null}
@@ -339,31 +341,33 @@ function PreviewBox({ item }: { item: PreviewItem }) {
 }
 
 function MetricCard({ label, value, hint }: { label: string; value: unknown; hint?: string }) {
+  const { t } = useI18n();
   return (
     <div className="rounded-xl border bg-muted/20 p-3">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-1 text-lg font-semibold">{safeText(value)}</div>
-      {hint ? <div className="mt-1 text-xs text-muted-foreground">{hint}</div> : null}
+      <div className="text-xs text-muted-foreground">{t(label)}</div>
+      <div className="mt-1 text-lg font-semibold">{t(safeText(value))}</div>
+      {hint ? <div className="mt-1 text-xs text-muted-foreground">{t(hint)}</div> : null}
     </div>
   );
 }
 
 function RubricTable({ result }: { result: ResultRead | null }) {
+  const { t } = useI18n();
   const rows = normalizeRows(result);
 
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">Baholash mezonlari</CardTitle>
+        <CardTitle className="text-base">{t("Baholash mezonlari")}</CardTitle>
       </CardHeader>
       <CardContent className="overflow-x-auto">
         <Table className="min-w-[760px]">
           <TableHeader>
             <TableRow>
-              <TableHead>Mezon</TableHead>
-              <TableHead>Izoh</TableHead>
-              <TableHead className="text-right">Ball</TableHead>
-              <TableHead className="text-right">Maks.</TableHead>
+              <TableHead>{t("Mezon")}</TableHead>
+              <TableHead>{t("Izoh")}</TableHead>
+              <TableHead className="text-right">{t("Ball")}</TableHead>
+              <TableHead className="text-right">{t("Maks.")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -377,17 +381,17 @@ function RubricTable({ result }: { result: ResultRead | null }) {
 
                 return (
                   <TableRow key={`${safeText(criterion)}-${index}`}>
-                    <TableCell className="font-medium">{safeText(criterion)}</TableCell>
-                    <TableCell className="text-muted-foreground">{safeText(comment)}</TableCell>
-                    <TableCell className="text-right font-medium">{safeText(score)}</TableCell>
-                    <TableCell className="text-right text-muted-foreground">{safeText(maxScore)}</TableCell>
+                    <TableCell className="font-medium">{t(safeText(criterion))}</TableCell>
+                    <TableCell className="text-muted-foreground">{t(safeText(comment))}</TableCell>
+                    <TableCell className="text-right font-medium">{t(safeText(score))}</TableCell>
+                    <TableCell className="text-right text-muted-foreground">{t(safeText(maxScore))}</TableCell>
                   </TableRow>
                 );
               })
             ) : (
               <TableRow>
-                <TableCell>Jami</TableCell>
-                <TableCell className="text-muted-foreground">AI umumiy natijasi</TableCell>
+                <TableCell>{t("Jami")}</TableCell>
+                <TableCell className="text-muted-foreground">{t("AI umumiy natijasi")}</TableCell>
                 <TableCell className="text-right font-medium">{scoreText(result?.total_score)}</TableCell>
                 <TableCell className="text-right text-muted-foreground">100</TableCell>
               </TableRow>
@@ -400,13 +404,14 @@ function RubricTable({ result }: { result: ResultRead | null }) {
 }
 
 function DiagnosticsJsonBlock({ title, value }: { title: string; value: unknown }) {
+  const { t } = useI18n();
   if (value === null || value === undefined) return null;
   if (Array.isArray(value) && value.length === 0) return null;
   if (isRecord(value) && Object.keys(value).length === 0) return null;
 
   return (
     <div className="space-y-2">
-      <div className="text-sm font-medium">{title}</div>
+      <div className="text-sm font-medium">{t(title)}</div>
       <pre className="max-h-64 overflow-auto rounded-xl border bg-muted/20 p-3 text-xs">
         {JSON.stringify(value, null, 2)}
       </pre>
@@ -415,6 +420,7 @@ function DiagnosticsJsonBlock({ title, value }: { title: string; value: unknown 
 }
 
 function DiagnosticsBlocks({ result }: { result: ResultRead | null }) {
+  const { t } = useI18n();
   const json = getJson(result);
   const metadata = getDrawingAiMetadata(result);
   const projectionBoxes = json.projection_boxes ?? json.student_projection_boxes ?? json.detected_projection_boxes;
@@ -425,31 +431,33 @@ function DiagnosticsBlocks({ result }: { result: ResultRead | null }) {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">Texnik ma’lumotlar</CardTitle>
+        <CardTitle className="text-base">{t("Texnik ma’lumotlar")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <MetricCard label="Engine" value={metadata?.engine_version ?? "—"} />
-          <MetricCard label="Scoring" value={metadata?.scoring_version ?? "—"} />
-          <MetricCard label="Criteria locked" value={metadata?.criteria_locked ?? "—"} />
-          <MetricCard label="Task matni ishlatildi" value={metadata?.task_text_applied ?? json.task_text_used ?? json.task_text_applied ?? "—"} />
+          <MetricCard label={t("Engine")} value={metadata?.engine_version ?? "—"} />
+          <MetricCard label={t("Scoring")} value={metadata?.scoring_version ?? "—"} />
+          <MetricCard label={t("Criteria locked")} value={metadata?.criteria_locked ?? "—"} />
+          <MetricCard label={t("Task matni ishlatildi")} value={metadata?.task_text_applied ?? json.task_text_used ?? json.task_text_applied ?? "—"} />
         </div>
 
         {warnings.length ? (
           <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-            <div className="font-semibold">AI ogohlantirishlari</div>
+            <div className="font-semibold">{t("AI ogohlantirishlari")}</div>
             <ul className="mt-2 list-inside list-disc space-y-1">
               {warnings.map((warning, index) => (
-                <li key={index}>{safeText(warning)}</li>
+                <li key={index}>{t(safeText(warning))}</li>
               ))}
             </ul>
           </div>
         ) : null}
 
         <div className="grid gap-4 lg:grid-cols-2">
-          <DiagnosticsJsonBlock title="Student projection_boxes" value={projectionBoxes} />
-          <DiagnosticsJsonBlock title="Reference projection_boxes" value={referenceBoxes} />
-          <DiagnosticsJsonBlock title="Visible / drawing area box" value={visibleBox} />
+          <DiagnosticsJsonBlock title={t("Student projection_boxes")} value={projectionBoxes} />
+          <DiagnosticsJsonBlock title={t("Reference projection_boxes")} value={referenceBoxes} />
+          <DiagnosticsJsonBlock title={t("Visible / drawing area box")} value={visibleBox} />
+          <DiagnosticsJsonBlock title={t("Ko‘rinishlarni moslashtirish")} value={json.view_matching} />
+          <DiagnosticsJsonBlock title={t("O‘lcham yozuvlari diagnostikasi")} value={json.dimension_annotations} />
           <DiagnosticsJsonBlock title="drawing_ai_v2 metadata" value={metadata} />
         </div>
       </CardContent>
@@ -458,6 +466,7 @@ function DiagnosticsBlocks({ result }: { result: ResultRead | null }) {
 }
 
 function AutoWarnings({ result }: { result: ResultRead | null }) {
+  const { t } = useI18n();
   const studentProjections = getStudentProjections(result);
   const overlay = getOverlayFile(result);
   const json = getJson(result);
@@ -473,6 +482,10 @@ function AutoWarnings({ result }: { result: ResultRead | null }) {
     messages.push("Natija baholangan, lekin AI belgilagan chizma topilmadi.");
   }
 
+  if (json.review_required === true || asRecord(json.details)?.review_required === true) {
+    messages.push("AI aniqlashida noaniqlik mavjud. O‘qituvchi yakuniy bahoni tekshirishi kerak.");
+  }
+
   if (confidence !== null && confidence < 0.5) {
     messages.push("Ishonchlilik past. Ushbu natijani o‘qituvchi ko‘rib chiqishi tavsiya qilinadi.");
   }
@@ -481,10 +494,10 @@ function AutoWarnings({ result }: { result: ResultRead | null }) {
 
   return (
     <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-      <div className="font-semibold">AI eslatmasi</div>
+      <div className="font-semibold">{t("AI eslatmasi")}</div>
       <ul className="mt-2 list-inside list-disc space-y-1">
         {messages.map((message) => (
-          <li key={message}>{message}</li>
+          <li key={message}>{t(message)}</li>
         ))}
       </ul>
     </div>
@@ -506,10 +519,10 @@ export function DrawingAiResultDiagnostics({
   showReferencePreview?: boolean;
   showDebugArtifacts?: boolean;
 }) {
+  const { t } = useI18n();
   if (!result) {
     return (
-      <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">
-        Hali AI natijasi mavjud emas.
+      <div className="rounded-xl border bg-muted/20 p-4 text-sm text-muted-foreground">{t("Hali AI natijasi mavjud emas.")}
       </div>
     );
   }
@@ -531,19 +544,18 @@ export function DrawingAiResultDiagnostics({
       <div className="space-y-4">
         <div className="rounded-xl border bg-muted/20 p-4">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline">{modeLabel(result.mode)}</Badge>
+            <Badge variant="outline">{t(modeLabel(result.mode))}</Badge>
             <Badge variant="secondary">
-              {statusLabel(result.status, result.evaluation_status)}
+              {t(statusLabel(result.status, result.evaluation_status))}
             </Badge>
-            <Badge variant="outline">Urinish: {result.attempt_number}/2</Badge>
+            <Badge variant="outline">{t("Urinish:")} {" "} {result.attempt_number}/2</Badge>
           </div>
           <div className="mt-3 text-sm font-medium">
             {result.evaluation_status === "evaluating"
-              ? "AI chizmangizni tekshirmoqda."
-              : "Chizmangiz AI baholash navbatiga qo‘yildi."}
+              ? t("AI chizmangizni tekshirmoqda.")
+              : t("Chizmangiz AI baholash navbatiga qo‘yildi.")}
           </div>
-          <div className="mt-1 text-xs text-muted-foreground">
-            Natija tayyor bo‘lgach sahifa avtomatik yangilanadi.
+          <div className="mt-1 text-xs text-muted-foreground">{t("Natija tayyor bo‘lgach sahifa avtomatik yangilanadi.")}
             {progress > 0 ? ` Jarayon: ${progress}%` : ""}
           </div>
         </div>
@@ -556,36 +568,36 @@ export function DrawingAiResultDiagnostics({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2">
-        <Badge variant="outline">{modeLabel(result.mode)}</Badge>
-        <Badge variant={statusVariant(result.status, result.evaluation_status)}>{statusLabel(result.status, result.evaluation_status)}</Badge>
-        <Badge variant="secondary">Submission #{result.id}</Badge>
-        <Badge variant="outline">Urinish: {result.attempt_number}/2</Badge>
-        <Badge variant="outline">Ball: {scoreText(result.total_score)}</Badge>
-        {grade ? <Badge variant="secondary">{grade}</Badge> : null}
+        <Badge variant="outline">{t(modeLabel(result.mode))}</Badge>
+        <Badge variant={statusVariant(result.status, result.evaluation_status)}>{t(statusLabel(result.status, result.evaluation_status))}</Badge>
+        <Badge variant="secondary">{t("Submission #")}{result.id}</Badge>
+        <Badge variant="outline">{t("Urinish:")} {" "} {result.attempt_number}/2</Badge>
+        <Badge variant="outline">{t("Ball:")} {" "} {scoreText(result.total_score)}</Badge>
+        {grade ? <Badge variant="secondary">{t(grade)}</Badge> : null}
       </div>
 
       <AutoWarnings result={result} />
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <MetricCard label="Umumiy ball" value={scoreText(result.total_score)} />
-        <MetricCard label="Baho" value={grade ?? "—"} />
-        <MetricCard label="Ishonchlilik" value={confidence ?? "—"} />
-        <MetricCard label="AI topgan ko‘rinishlar" value={studentProjections ?? "—"} />
+        <MetricCard label={t("Umumiy ball")} value={scoreText(result.total_score)} />
+        <MetricCard label={t("Baho")} value={grade ?? "—"} />
+        <MetricCard label={t("Ishonchlilik")} value={confidence ?? "—"} />
+        <MetricCard label={t("AI topgan ko‘rinishlar")} value={studentProjections ?? "—"} />
       </div>
 
       {showTechnicalDetails ? (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <MetricCard label="Reference projections" value={referenceProjections ?? "—"} />
-          <MetricCard label="Engine version" value={metadata?.engine_version ?? "—"} />
-          <MetricCard label="Scoring version" value={metadata?.scoring_version ?? "—"} />
-          <MetricCard label="Task text applied" value={metadata?.task_text_applied ?? json.task_text_used ?? json.task_text_applied ?? "—"} />
-          <MetricCard label="Elapsed" value={elapsedMs !== null ? `${elapsedMs} ms` : "—"} />
+          <MetricCard label={t("Reference projections")} value={referenceProjections ?? "—"} />
+          <MetricCard label={t("Engine version")} value={metadata?.engine_version ?? "—"} />
+          <MetricCard label={t("Scoring version")} value={metadata?.scoring_version ?? "—"} />
+          <MetricCard label={t("Task text applied")} value={metadata?.task_text_applied ?? json.task_text_used ?? json.task_text_applied ?? "—"} />
+          <MetricCard label={t("Elapsed")} value={elapsedMs !== null ? `${elapsedMs} ms` : "—"} />
         </div>
       ) : null}
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Chizma preview va overlay</CardTitle>
+          <CardTitle className="text-base">{t("Chizma preview va overlay")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 xl:grid-cols-2">
@@ -603,7 +615,7 @@ export function DrawingAiResultDiagnostics({
 
       {result.status === "failed" ? (
         <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4">
-          <div className="text-sm font-semibold text-destructive">AI baholashda xatolik</div>
+          <div className="text-sm font-semibold text-destructive">{t("AI baholashda xatolik")}</div>
           <pre className="mt-3 max-h-72 overflow-auto rounded-lg bg-background p-3 text-xs">
             {JSON.stringify(result.ai_json_result ?? {}, null, 2)}
           </pre>
@@ -614,7 +626,7 @@ export function DrawingAiResultDiagnostics({
         <>
           <Separator />
           <div className="space-y-2">
-            <div className="text-sm font-medium">To‘liq texnik JSON</div>
+            <div className="text-sm font-medium">{t("To‘liq texnik JSON")}</div>
             <pre className="max-h-[520px] overflow-auto rounded-xl border bg-muted/20 p-4 text-xs">
               {JSON.stringify(result.ai_json_result ?? {}, null, 2)}
             </pre>

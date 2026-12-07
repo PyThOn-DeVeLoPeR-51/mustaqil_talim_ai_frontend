@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/provider";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -22,6 +23,7 @@ const studentNav = [
 ];
 
 export default function StudentLayout({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
   const pathname = usePathname();
   const [me, setMe] = useState<Student | null>(null);
   const [profileLoaded, setProfileLoaded] = useState(false);
@@ -60,7 +62,7 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
           <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <span>Mustaqil ta’lim • Talaba paneli</span>
+                <span>{t("Mustaqil ta’lim • Talaba paneli")}</span>
                 <BackendStatusBadge />
               </div>
 
@@ -71,15 +73,13 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
                   {me.stage && <Badge variant="secondary">{me.stage}</Badge>}
                 </div>
               ) : (
-                <div className="mt-1 truncate text-lg font-semibold">Talaba</div>
+                <div className="mt-1 truncate text-lg font-semibold">{t("Talaba")}</div>
               )}
 
-              <div className="mt-1 text-xs text-muted-foreground">
-                Login: <span className="font-mono">{me?.login || "..."}</span>
+              <div className="mt-1 text-xs text-muted-foreground">{t("Login:")} {" "} <span className="font-mono">{me?.login || "..."}</span>
                 {me?.direction ? (
                   <>
-                    {" • "}
-                    Yo‘nalish: <span className="font-medium text-foreground">{me.direction}</span>
+                    {" • "}{t("Yo‘nalish:")} {" "} <span className="font-medium text-foreground">{me.direction}</span>
                   </>
                 ) : null}
               </div>
@@ -93,7 +93,7 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
                   <Button key={item.href} asChild variant={active ? "default" : "outline"} size="sm">
                     <Link href={item.href}>
                       <Icon className="mr-2 h-4 w-4" />
-                      {item.label}
+                      {t(item.label)}
                     </Link>
                   </Button>
                 );
@@ -110,15 +110,13 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
           )}
         >
           {isMentorRoute && !profileLoaded ? (
-            <div className="rounded-lg border bg-background p-6 text-sm text-muted-foreground">
-              AI Mentor uchun ruxsat tekshirilmoqda...
+            <div className="rounded-lg border bg-background p-6 text-sm text-muted-foreground">{t("AI Mentor uchun ruxsat tekshirilmoqda...")}
             </div>
           ) : isMentorRoute && !canUseAIMentor ? (
             <div className="mx-auto max-w-xl rounded-xl border bg-background p-8 text-center shadow-sm">
               <ShieldX className="mx-auto h-10 w-10 text-muted-foreground" />
-              <h1 className="mt-4 text-xl font-semibold">AI Mentor mavjud emas</h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Ushbu bo‘lim faqat tajriba guruhi talabalari uchun mavjud.
+              <h1 className="mt-4 text-xl font-semibold">{t("AI Mentor mavjud emas")}</h1>
+              <p className="mt-2 text-sm text-muted-foreground">{t("Ushbu bo‘lim faqat tajriba guruhi talabalari uchun mavjud.")}
               </p>
             </div>
           ) : (

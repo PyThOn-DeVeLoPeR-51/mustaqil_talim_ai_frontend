@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { LocaleProvider, LanguageSwitcher } from "@/i18n/provider";
 import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
@@ -11,8 +12,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="uz">
       <body className="font-sans antialiased">
-        {children}
-        <Toaster richColors />
+        <LocaleProvider>
+          <LanguageSwitcher />
+          {children}
+          <Toaster richColors />
+        </LocaleProvider>
       </body>
     </html>
   );

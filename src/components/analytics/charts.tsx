@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/provider";
 
 const COLORS = {
   blue: "#2563eb",
@@ -75,6 +76,7 @@ export function LineProgressChart({
   mainLabel: string;
   comparisonLabel?: string;
 }) {
+  const { t } = useI18n();
   const width = 940;
   const height = 390;
   const left = 66;
@@ -104,7 +106,7 @@ export function LineProgressChart({
 
       {labels.map((label, index) => (
         <text key={label} x={x(index)} y={height - 34} textAnchor="middle" fontSize="12" fill={COLORS.text}>
-          {label}
+          {t(label)}
         </text>
       ))}
 
@@ -204,6 +206,7 @@ export function GroupBarChart({
   id: string;
   data: Array<{ label: string; before: number | null; after: number | null; }>;
 }) {
+  const { t } = useI18n();
   const width = 940;
   const height = 390;
   const left = 64;
@@ -288,16 +291,16 @@ export function GroupBarChart({
             >
               {hasAfter ? Math.round(afterValue) : "—"}
             </text>
-            <text x={center} y={height - 34} textAnchor="middle" fontSize="13" fill={COLORS.text}>{item.label}</text>
+            <text x={center} y={height - 34} textAnchor="middle" fontSize="13" fill={COLORS.text}>{t(item.label)}</text>
           </g>
         );
       })}
 
       <g transform={`translate(${left}, 24)`}>
         <rect width="18" height="12" rx="3" fill={COLORS.slate} />
-        <text x="26" y="11" fontSize="12" fill={COLORS.text}>Boshlang‘ich</text>
+        <text x="26" y="11" fontSize="12" fill={COLORS.text}>{t("Boshlang‘ich")}</text>
         <rect x="145" width="18" height="12" rx="3" fill={COLORS.blue} />
-        <text x="171" y="11" fontSize="12" fill={COLORS.text}>Yakuniy</text>
+        <text x="171" y="11" fontSize="12" fill={COLORS.text}>{t("Yakuniy")}</text>
       </g>
     </svg>
   );
@@ -315,6 +318,7 @@ export function ModeBarChart({
     evaluated_result_count: number;
   }>;
 }) {
+  const { t } = useI18n();
   const width = 760;
   const height = 390;
   const left = 70;
@@ -392,7 +396,7 @@ export function ModeBarChart({
               fontWeight="700"
               fill={COLORS.text}
             >
-              {item.label}
+              {t(item.label)}
             </text>
             <text
               x={center}
@@ -401,7 +405,7 @@ export function ModeBarChart({
               fontSize="12"
               fill={COLORS.muted}
             >
-              {item.evaluated_student_count} talaba • {item.evaluated_result_count} natija
+              {t("Talabalar: {0} • Natijalar: {1}", item.evaluated_student_count, item.evaluated_result_count)}
             </text>
           </g>
         );
@@ -417,6 +421,7 @@ export function DonutChart({
   id: string;
   values: Array<{ label: string; value: number; color: string }>;
 }) {
+  const { t } = useI18n();
   const width = 760;
   const height = 390;
   const cx = 235;
@@ -458,7 +463,7 @@ export function DonutChart({
         />
       ))}
       <text x={cx} y={cy - 2} textAnchor="middle" fontSize="38" fontWeight="700" fill={COLORS.text}>{total}</text>
-      <text x={cx} y={cy + 25} textAnchor="middle" fontSize="13" fill={COLORS.muted}>talaba</text>
+      <text x={cx} y={cy + 25} textAnchor="middle" fontSize="13" fill={COLORS.muted}>{t("talaba")}</text>
 
       <g transform="translate(430, 80)">
         {values.map((item, index) => {
@@ -468,8 +473,8 @@ export function DonutChart({
           return (
             <g key={item.label} transform={`translate(0, ${index * 62})`}>
               <rect width="18" height="18" rx="5" fill={item.color} />
-              <text x="30" y="14" fontSize="14" fontWeight="600" fill={COLORS.text}>{item.label}</text>
-              <text x="30" y="36" fontSize="12" fill={COLORS.muted}>{item.value} nafar • {percent}%</text>
+              <text x="30" y="14" fontSize="14" fontWeight="600" fill={COLORS.text}>{t(item.label)}</text>
+              <text x="30" y="36" fontSize="12" fill={COLORS.muted}>{t("Talaba: {0}", item.value)} • {percent}%</text>
             </g>
           );
         })}
@@ -487,6 +492,7 @@ export function RadarChart({
   labels: string[];
   values: NullableScore[];
 }) {
+  const { t } = useI18n();
   const width = 760;
   const height = 430;
   const cx = 380;
@@ -532,7 +538,7 @@ export function RadarChart({
         return (
           <g key={label}>
             <line x1={cx} y1={cy} x2={edge.x} y2={edge.y} stroke={COLORS.grid} />
-            <text x={textPoint.x} y={textPoint.y} textAnchor="middle" dominantBaseline="middle" fontSize="12" fill={COLORS.text}>{label}</text>
+            <text x={textPoint.x} y={textPoint.y} textAnchor="middle" dominantBaseline="middle" fontSize="12" fill={COLORS.text}>{t(label)}</text>
             {valuePoint ? (
               <circle
                 cx={valuePoint.x}
@@ -563,7 +569,7 @@ export function RadarChart({
           strokeWidth="3"
         />
       ) : null}
-      <text x="22" y="28" fontSize="12" fill={COLORS.muted}>Rubrika mezonlari bo‘yicha o‘rtacha natija (%)</text>
+      <text x="22" y="28" fontSize="12" fill={COLORS.muted}>{t("Rubrika mezonlari bo‘yicha o‘rtacha natija (%)")}</text>
     </svg>
   );
 }
@@ -577,6 +583,7 @@ export function HeatmapChart({
   rows: Array<{ name: string; values: NullableScore[]; }>;
   columns: string[];
 }) {
+  const { t } = useI18n();
   const width = 980;
   const left = 180;
   const top = 62;
@@ -588,7 +595,7 @@ export function HeatmapChart({
     <svg id={id} viewBox={`0 0 ${width} ${height}`} className="min-w-[840px] w-full" role="img">
       <rect width={width} height={height} fill={COLORS.white} />
       {columns.map((column, index) => (
-        <text key={column} x={left + index * cellWidth + cellWidth / 2} y={36} textAnchor="middle" fontSize="12" fontWeight="600" fill={COLORS.text}>{column}</text>
+        <text key={column} x={left + index * cellWidth + cellWidth / 2} y={36} textAnchor="middle" fontSize="12" fontWeight="600" fill={COLORS.text}>{t(column)}</text>
       ))}
       {rows.map((row, rowIndex) => (
         <g key={row.name}>
@@ -632,7 +639,7 @@ export function HeatmapChart({
         {[{ label: "Past", color: COLORS.red }, { label: "Qoniqarli", color: COLORS.amber }, { label: "Yaxshi", color: COLORS.blue }, { label: "Yuqori", color: COLORS.green }].map((item, index) => (
           <g key={item.label} transform={`translate(${index * 150}, 0)`}>
             <rect width="16" height="16" rx="4" fill={item.color} />
-            <text x="24" y="13" fontSize="12" fill={COLORS.text}>{item.label}</text>
+            <text x="24" y="13" fontSize="12" fill={COLORS.text}>{t(item.label)}</text>
           </g>
         ))}
       </g>

@@ -1,6 +1,8 @@
 "use client";
+import { useI18n } from "@/i18n/provider";
+import { useLatestRequest } from "@/lib/use-latest-request";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, ClipboardList, RefreshCw, Send, Users } from "lucide-react";
 
@@ -103,17 +105,18 @@ function StatCard({
   icon: React.ReactNode;
   href: string;
 }) {
+  const { t } = useI18n();
   return (
     <Card className="shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
+        <CardTitle className="text-sm font-medium text-muted-foreground">{t(title)}</CardTitle>
         <div className="text-muted-foreground">{icon}</div>
       </CardHeader>
       <CardContent className="space-y-2">
         <div className="text-3xl font-semibold tracking-tight">{value}</div>
-        <div className="text-xs text-muted-foreground">{hint}</div>
+        <div className="text-xs text-muted-foreground">{t(hint)}</div>
         <Button asChild size="sm" variant="outline" className="mt-2">
-          <Link href={href}>Ko‘rish</Link>
+          <Link href={href}>{t("Ko‘rish")}</Link>
         </Button>
       </CardContent>
     </Card>
@@ -121,43 +124,52 @@ function StatCard({
 }
 
 function StatusBadge({ status }: { status: string }) {
-  if (status === "evaluated") return <Badge>Baholandi</Badge>;
-  if (status === "failed") return <Badge variant="destructive">Xatolik</Badge>;
-  return <Badge variant="secondary">Kutilmoqda</Badge>;
+  const { t } = useI18n();
+  if (status === "evaluated") return <Badge>{t("Baholandi")}</Badge>;
+  if (status === "failed") return <Badge variant="destructive">{t("Xatolik")}</Badge>;
+  return <Badge variant="secondary">{t("Kutilmoqda")}</Badge>;
 }
 
 export default function DashboardPage() {
+  const { t } = useI18n();
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [tasks, setTasks] = useState<TaskRow[]>([]);
   const [results, setResults] = useState<ResultRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  async function loadDashboard() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const [studentsData, tasksData, resultsData] = await Promise.all([
-        getStudents(),
-        getTeacherTasks(),
-        getTeacherResults(),
-      ]);
+  const beginRequest = useLatestRequest();
+  const fetchDashboard = useCallback(() => {
+    const isCurrent = beginRequest();
+    return Promise.all([
+      getStudents(),
+      getTeacherTasks(),
+      getTeacherResults(),
+    ]).then(([studentsData, tasksData, resultsData]) => {
+      if (!isCurrent()) return;
 
       setStudents(studentsData || []);
       setTasks(tasksData || []);
       setResults(resultsData || []);
-    } catch (err) {
+    }).catch((err) => {
+      if (!isCurrent()) return;
       console.error("Dashboard load error:", err);
       setError("Dashboard ma’lumotlarini yuklashda xatolik yuz berdi.");
-    } finally {
-      setLoading(false);
-    }
+    }).finally(() => {
+      if (isCurrent()) setLoading(false);
+    });
+  }, [beginRequest]);
+
+  // A user-initiated refresh may update loading state before the network call.
+  async function loadDashboard() {
+    setLoading(true);
+    setError("");
+    await fetchDashboard();
   }
 
   useEffect(() => {
-    loadDashboard();
-  }, []);
+    void fetchDashboard();
+  }, [fetchDashboard]);
 
   const stats = useMemo(() => {
     const evaluated = results.filter((item) => item.status === "evaluated");
@@ -202,15 +214,14 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">Dashboard</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Backend bilan ulangan real statistika: talabalar, topshiriqlar, urinishlar va AI natijalari.
+          <h2 className="text-2xl font-semibold tracking-tight">{t("Dashboard")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t("Backend bilan ulangan real statistika: talabalar, topshiriqlar, urinishlar va AI natijalari.")}
           </p>
         </div>
 
         <Button onClick={loadDashboard} disabled={loading} variant="outline">
           <RefreshCw className="mr-2 h-4 w-4" />
-          {loading ? "Yuklanmoqda..." : "Yangilash"}
+          {loading ? t("Yuklanmoqda...") : t("Yangilash")}
         </Button>
       </div>
 
@@ -218,37 +229,37 @@ export default function DashboardPage() {
         <Card className="border-red-200 bg-red-50 text-red-700">
           <CardContent className="flex items-center gap-2 p-4 text-sm">
             <AlertCircle className="h-4 w-4" />
-            {error}
+            {t(error)}
           </CardContent>
         </Card>
       )}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          title="Jami talabalar"
+          title={t("Jami talabalar")}
           value={stats.studentsCount}
-          hint={`Faol: ${stats.activeStudents}`}
+          hint={t("Faol: {0}", stats.activeStudents)}
           href="/students"
           icon={<Users className="h-4 w-4" />}
         />
         <StatCard
-          title="Topshiriqlar"
+          title={t("Topshiriqlar")}
           value={stats.tasksCount}
-          hint={`Etalon: ${stats.etalonTasks} • Ixtiyoriy: ${stats.optionalTasks}`}
+          hint={t("Etalon: {0} • Ixtiyoriy: {1}", stats.etalonTasks, stats.optionalTasks)}
           href="/tasks"
           icon={<ClipboardList className="h-4 w-4" />}
         />
         <StatCard
-          title="AI baholangan"
+          title={t("AI baholangan")}
           value={stats.evaluatedCount}
-          hint={`Kutilmoqda: ${stats.pendingCount} • Xatolik: ${stats.failedCount}`}
+          hint={t("Kutilmoqda: {0} • Xatolik: {1}", stats.pendingCount, stats.failedCount)}
           href="/submissions"
           icon={<CheckCircle2 className="h-4 w-4" />}
         />
         <StatCard
-          title="O‘rtacha ball"
+          title={t("O‘rtacha ball")}
           value={`${stats.avgScore}/100`}
-          hint={`Jami urinishlar: ${stats.totalAttempts}`}
+          hint={t("Jami urinishlar: {0}", stats.totalAttempts)}
           href="/submissions"
           icon={<Send className="h-4 w-4" />}
         />
@@ -258,20 +269,19 @@ export default function DashboardPage() {
         <Card className="shadow-sm xl:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle className="text-base">Oxirgi AI natijalar</CardTitle>
-              <p className="mt-1 text-sm text-muted-foreground">Talabalar yuborgan eng oxirgi urinishlar.</p>
+              <CardTitle className="text-base">{t("Oxirgi AI natijalar")}</CardTitle>
+              <p className="mt-1 text-sm text-muted-foreground">{t("Talabalar yuborgan eng oxirgi urinishlar.")}</p>
             </div>
             <Button asChild variant="outline" size="sm">
-              <Link href="/submissions">Hammasi</Link>
+              <Link href="/submissions">{t("Hammasi")}</Link>
             </Button>
           </CardHeader>
 
           <CardContent>
             {loading ? (
-              <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">Yuklanmoqda...</div>
+              <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">{t("Yuklanmoqda...")}</div>
             ) : latestResults.length === 0 ? (
-              <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">
-                Hozircha natija yo‘q. Student chizma yuklagandan keyin bu yerda ko‘rinadi.
+              <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">{t("Hozircha natija yo‘q. Student chizma yuklagandan keyin bu yerda ko‘rinadi.")}
               </div>
             ) : (
               <div className="space-y-3">
@@ -282,13 +292,12 @@ export default function DashboardPage() {
                         {item.student_full_name || `Student #${item.student_id}`} <span className="text-muted-foreground">—</span>{" "}
                         {item.task_title || `Task #${item.task_id}`}
                       </div>
-                      <div className="mt-1 text-xs text-muted-foreground">
-                        Urinish: {item.attempt_number}/2 • Sana: {formatDate(item.created_at)}
+                      <div className="mt-1 text-xs text-muted-foreground">{t("Urinish:")} {" "} {item.attempt_number}{t("/2 • Sana:")} {" "} {formatDate(item.created_at)}
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="outline">{item.mode === "etalon" ? "Etalon" : "Ixtiyoriy"}</Badge>
+                      <Badge variant="outline">{item.mode === "etalon" ? t("Etalon") : t("Ixtiyoriy")}</Badge>
                       <StatusBadge status={item.status} />
                       <Badge variant="secondary">{typeof item.total_score === "number" ? `${Math.round(item.total_score)}/100` : "—/100"}</Badge>
                     </div>
@@ -301,18 +310,18 @@ export default function DashboardPage() {
 
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle className="text-base">Tezkor amallar</CardTitle>
-            <p className="mt-1 text-sm text-muted-foreground">Asosiy bo‘limlarga tez o‘tish.</p>
+            <CardTitle className="text-base">{t("Tezkor amallar")}</CardTitle>
+            <p className="mt-1 text-sm text-muted-foreground">{t("Asosiy bo‘limlarga tez o‘tish.")}</p>
           </CardHeader>
           <CardContent className="grid gap-2">
             <Button asChild>
-              <Link href="/students">Talaba qo‘shish</Link>
+              <Link href="/students">{t("Talaba qo‘shish")}</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href="/tasks">Topshiriq yaratish</Link>
+              <Link href="/tasks">{t("Topshiriq yaratish")}</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href="/submissions">Natijalarni ko‘rish</Link>
+              <Link href="/submissions">{t("Natijalarni ko‘rish")}</Link>
             </Button>
           </CardContent>
         </Card>
@@ -321,28 +330,27 @@ export default function DashboardPage() {
       <Card className="shadow-sm">
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle className="text-base">Talaba + topshiriq kesimida eng yaxshi natijalar</CardTitle>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Har bir talabaning bir topshiriq bo‘yicha eng yaxshi urinish balli.
+            <CardTitle className="text-base">{t("Talaba + topshiriq kesimida eng yaxshi natijalar")}</CardTitle>
+            <p className="mt-1 text-sm text-muted-foreground">{t("Har bir talabaning bir topshiriq bo‘yicha eng yaxshi urinish balli.")}
             </p>
           </div>
-          <Badge variant="secondary">Tugallangan: {stats.completedTaskPairs}</Badge>
+          <Badge variant="secondary">{t("Tugallangan:")} {" "} {stats.completedTaskPairs}</Badge>
         </CardHeader>
 
         <CardContent>
           {bestByStudentTask.length === 0 ? (
-            <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">Hali baholangan natija yo‘q.</div>
+            <div className="rounded-xl border bg-muted/20 p-6 text-sm text-muted-foreground">{t("Hali baholangan natija yo‘q.")}</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-sm">
                 <thead>
                   <tr className="border-b text-left text-muted-foreground">
-                    <th className="px-3 py-3 font-medium">Talaba</th>
-                    <th className="px-3 py-3 font-medium">Topshiriq</th>
-                    <th className="px-3 py-3 font-medium">Rejim</th>
-                    <th className="px-3 py-3 font-medium">Urinishlar</th>
-                    <th className="px-3 py-3 font-medium">Eng yaxshi ball</th>
-                    <th className="px-3 py-3 font-medium">Oxirgi sana</th>
+                    <th className="px-3 py-3 font-medium">{t("Talaba")}</th>
+                    <th className="px-3 py-3 font-medium">{t("Topshiriq")}</th>
+                    <th className="px-3 py-3 font-medium">{t("Rejim")}</th>
+                    <th className="px-3 py-3 font-medium">{t("Urinishlar")}</th>
+                    <th className="px-3 py-3 font-medium">{t("Eng yaxshi ball")}</th>
+                    <th className="px-3 py-3 font-medium">{t("Oxirgi sana")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -351,7 +359,7 @@ export default function DashboardPage() {
                       <td className="px-3 py-3 font-medium">{item.best.student_full_name || `Student #${item.best.student_id}`}</td>
                       <td className="px-3 py-3">{item.best.task_title || `Task #${item.best.task_id}`}</td>
                       <td className="px-3 py-3">
-                        <Badge variant="outline">{item.best.mode === "etalon" ? "Etalon" : "Ixtiyoriy"}</Badge>
+                        <Badge variant="outline">{item.best.mode === "etalon" ? t("Etalon") : t("Ixtiyoriy")}</Badge>
                       </td>
                       <td className="px-3 py-3">{item.attempts}/2</td>
                       <td className="px-3 py-3 font-semibold">{item.bestScore !== null ? `${Math.round(item.bestScore)}/100` : "—/100"}</td>

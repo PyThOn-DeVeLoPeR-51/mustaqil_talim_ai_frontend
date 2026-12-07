@@ -1,7 +1,9 @@
 "use client";
+import { useI18n, translateCurrentLocale } from "@/i18n/provider";
+import { useLatestRequest } from "@/lib/use-latest-request";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { getStudentResults } from "@/api/results";
@@ -62,31 +64,40 @@ function deadlineText(deadline?: string | null) {
 }
 
 export default function StudentTasksPage() {
+  const { t } = useI18n();
   const [tasks, setTasks] = useState<TaskRead[]>([]);
   const [results, setResults] = useState<ResultRead[]>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
 
-  async function loadData() {
-    try {
-      setLoading(true);
-      const [taskRows, resultRows] = await Promise.all([
-        getStudentTasks(),
-        getStudentResults(),
-      ]);
+  const beginRequest = useLatestRequest();
+  const fetchStudentTasks = useCallback(() => {
+    const isCurrent = beginRequest();
+    return Promise.all([
+      getStudentTasks(),
+      getStudentResults(),
+    ]).then(([taskRows, resultRows]) => {
+      if (!isCurrent()) return;
       setTasks(taskRows);
       setResults(resultRows);
-    } catch (error) {
+    }).catch((error) => {
+      if (!isCurrent()) return;
       console.error(error);
-      toast.error("Topshiriqlarni yuklashda xatolik");
-    } finally {
-      setLoading(false);
-    }
+      toast.error(translateCurrentLocale("Topshiriqlarni yuklashda xatolik"));
+    }).finally(() => {
+      if (isCurrent()) setLoading(false);
+    });
+  }, [beginRequest]);
+
+  // A user-initiated refresh may update loading state before the network call.
+  async function loadData() {
+    setLoading(true);
+    await fetchStudentTasks();
   }
 
   useEffect(() => {
-    loadData();
-  }, []);
+    void fetchStudentTasks();
+  }, [fetchStudentTasks]);
 
   const resultsByTask = useMemo(() => {
     const grouped = new Map<number, ResultRead[]>();
@@ -128,11 +139,10 @@ export default function StudentTasksPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Topshiriqlar"
-        subtitle="Har bir topshiriq bo‘yicha maksimal 2 ta urinish. Chizma yuklangach AI avtomatik baholaydi."
+        title={t("Topshiriqlar")}
+        subtitle={t("Har bir topshiriq bo‘yicha maksimal 2 ta urinish. Chizma yuklangach AI avtomatik baholaydi.")}
         right={
-          <Button variant="outline" onClick={loadData} disabled={loading}>
-            Yangilash
+          <Button variant="outline" onClick={loadData} disabled={loading}>{t("Yangilash")}
           </Button>
         }
       />
@@ -140,25 +150,25 @@ export default function StudentTasksPage() {
       <div className="grid gap-3 md:grid-cols-4">
         <Card>
           <CardContent className="pt-5">
-            <div className="text-xs text-muted-foreground">Biriktirilgan topshiriqlar</div>
+            <div className="text-xs text-muted-foreground">{t("Biriktirilgan topshiriqlar")}</div>
             <div className="mt-1 text-2xl font-bold">{tasks.length}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-5">
-            <div className="text-xs text-muted-foreground">Yuborilgan urinishlar</div>
+            <div className="text-xs text-muted-foreground">{t("Yuborilgan urinishlar")}</div>
             <div className="mt-1 text-2xl font-bold">{results.length}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-5">
-            <div className="text-xs text-muted-foreground">Tugallangan topshiriqlar</div>
+            <div className="text-xs text-muted-foreground">{t("Tugallangan topshiriqlar")}</div>
             <div className="mt-1 text-2xl font-bold">{completedTasks}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-5">
-            <div className="text-xs text-muted-foreground">O‘rtacha ball</div>
+            <div className="text-xs text-muted-foreground">{t("O‘rtacha ball")}</div>
             <div className="mt-1 text-2xl font-bold">{avgScore ?? "—"}</div>
           </CardContent>
         </Card>
@@ -169,19 +179,18 @@ export default function StudentTasksPage() {
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Topshiriq nomi, izoh yoki ID bo‘yicha qidirish..."
+            placeholder={t("Topshiriq nomi, izoh yoki ID bo‘yicha qidirish...")}
           />
         </CardContent>
       </Card>
 
       {loading ? (
         <Card>
-          <CardContent className="pt-6 text-sm text-muted-foreground">Yuklanmoqda...</CardContent>
+          <CardContent className="pt-6 text-sm text-muted-foreground">{t("Yuklanmoqda...")}</CardContent>
         </Card>
       ) : filteredTasks.length === 0 ? (
         <Card>
-          <CardContent className="pt-6 text-sm text-muted-foreground">
-            Hozircha ustoz sizga topshiriq biriktirmagan yoki qidiruv bo‘yicha natija topilmadi.
+          <CardContent className="pt-6 text-sm text-muted-foreground">{t("Hozircha ustoz sizga topshiriq biriktirmagan yoki qidiruv bo‘yicha natija topilmadi.")}
           </CardContent>
         </Card>
       ) : (
@@ -203,7 +212,7 @@ export default function StudentTasksPage() {
                     <Badge variant="outline">#{task.id}</Badge>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="outline">{modeLabel(task.mode)}</Badge>
+                    <Badge variant="outline">{t(modeLabel(task.mode))}</Badge>
                     <Badge
                       variant={
                         latest?.status === "evaluated"
@@ -213,29 +222,29 @@ export default function StudentTasksPage() {
                             : "secondary"
                       }
                     >
-                      {statusLabel(latest?.status, latest?.evaluation_status)}
+                      {t(statusLabel(latest?.status, latest?.evaluation_status))}
                     </Badge>
-                    <Badge variant="secondary">{attemptsUsed}/2 urinish</Badge>
+                    <Badge variant="secondary">{attemptsUsed}{t("/2 urinish")}</Badge>
                   </div>
                 </CardHeader>
 
                 <CardContent className="flex flex-1 flex-col gap-4">
                   <p className="line-clamp-2 text-sm text-muted-foreground">
-                    {task.description || "Izoh yo‘q"}
+                    {task.description || t("Izoh yo‘q")}
                   </p>
 
                   <div className="space-y-2 rounded-xl border bg-muted/20 p-3 text-sm">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-muted-foreground">Eng yaxshi ball</span>
+                      <span className="text-muted-foreground">{t("Eng yaxshi ball")}</span>
                       <span className="font-semibold">{scoreText(best)}</span>
                     </div>
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-muted-foreground">Oxirgi natija</span>
+                      <span className="text-muted-foreground">{t("Oxirgi natija")}</span>
                       <span className="font-medium">{scoreText(latest?.total_score)}</span>
                     </div>
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-muted-foreground">Muddat</span>
-                      <span className="text-right text-xs">{deadlineText(task.deadline)}</span>
+                      <span className="text-muted-foreground">{t("Muddat")}</span>
+                      <span className="text-right text-xs">{t(deadlineText(task.deadline))}</span>
                     </div>
                     <Progress value={progress} />
                   </div>
@@ -245,7 +254,7 @@ export default function StudentTasksPage() {
                       const result = taskResults.find((item) => item.attempt_number === attempt);
                       return (
                         <div key={attempt} className="rounded-lg border p-2">
-                          <div className="text-muted-foreground">{attempt}-urinish</div>
+                          <div className="text-muted-foreground">{t("{0}-urinish", attempt)}</div>
                           <div className="mt-1 font-semibold">{scoreText(result?.total_score)}</div>
                         </div>
                       );
@@ -254,7 +263,7 @@ export default function StudentTasksPage() {
 
                   <Button asChild className="mt-auto w-full">
                     <Link href={`/student/task/${task.id}`}>
-                      {attemptsUsed === 0 ? "Boshlash" : attemptsUsed >= 2 ? "Natijani ko‘rish" : "Davom etish"}
+                      {attemptsUsed === 0 ? t("Boshlash") : attemptsUsed >= 2 ? t("Natijani ko‘rish") : t("Davom etish")}
                     </Link>
                   </Button>
                 </CardContent>

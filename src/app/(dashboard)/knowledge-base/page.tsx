@@ -1,6 +1,8 @@
 "use client";
+import { useI18n } from "@/i18n/provider";
+import { useLatestRequest } from "@/lib/use-latest-request";
 
-import { useEffect, useMemo, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "react";
 import {
   BookOpenCheck,
   BrainCircuit,
@@ -103,22 +105,24 @@ function documentStatusLabel(status: RAGDocumentStatus) {
 }
 
 function DocumentStatusBadge({ status }: { status: RAGDocumentStatus }) {
+  const { t } = useI18n();
   if (status === "ready") {
-    return <Badge className="border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">Tayyor</Badge>;
+    return <Badge className="border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">{t("Tayyor")}</Badge>;
   }
-  if (status === "failed") return <Badge variant="destructive">Xatolik</Badge>;
-  if (status === "processing") return <Badge variant="secondary">Qayta ishlanmoqda</Badge>;
-  return <Badge variant="outline">{documentStatusLabel(status)}</Badge>;
+  if (status === "failed") return <Badge variant="destructive">{t("Xatolik")}</Badge>;
+  if (status === "processing") return <Badge variant="secondary">{t("Qayta ishlanmoqda")}</Badge>;
+  return <Badge variant="outline">{t(documentStatusLabel(status))}</Badge>;
 }
 
 function EmbeddingBadge({ document }: { document: RAGDocument }) {
+  const { t } = useI18n();
   if (document.embedding_status === "ready") {
-    return <Badge className="border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-50 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300">Embedding tayyor</Badge>;
+    return <Badge className="border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-50 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300">{t("Embedding tayyor")}</Badge>;
   }
   if (document.embedding_status === "partial") {
-    return <Badge variant="secondary">Embedding qisman</Badge>;
+    return <Badge variant="secondary">{t("Embedding qisman")}</Badge>;
   }
-  return <Badge variant="outline">Embedding yo‘q</Badge>;
+  return <Badge variant="outline">{t("Embedding yo‘q")}</Badge>;
 }
 
 function SummaryCard({
@@ -132,13 +136,14 @@ function SummaryCard({
   hint: string;
   icon: React.ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <Card className="shadow-sm">
       <CardContent className="flex items-center justify-between gap-4 p-4">
         <div>
-          <p className="text-xs text-muted-foreground">{title}</p>
+          <p className="text-xs text-muted-foreground">{t(title)}</p>
           <p className="mt-1 text-2xl font-semibold tracking-tight">{value}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t(hint)}</p>
         </div>
         <div className="rounded-2xl border bg-muted/30 p-3 text-muted-foreground">{icon}</div>
       </CardContent>
@@ -147,6 +152,7 @@ function SummaryCard({
 }
 
 export default function KnowledgeBasePage() {
+  const { t } = useI18n();
   const [documents, setDocuments] = useState<RAGDocument[]>([]);
   const [tasks, setTasks] = useState<TaskRead[]>([]);
   const [embeddingStatus, setEmbeddingStatus] = useState<RAGEmbeddingStatusRead | null>(null);
@@ -219,33 +225,41 @@ export default function KnowledgeBasePage() {
     );
   }, [chunks, chunkQuery]);
 
-  async function reload(quiet = false) {
-    try {
-      if (!quiet) {
-        setLoading(true);
-        setLoadError("");
-      }
-      const [documentRows, taskRows, provider] = await Promise.all([
-        getRAGDocuments(),
-        getTeacherTasks(),
-        getRAGEmbeddingStatus(),
-      ]);
+  const beginRequest = useLatestRequest();
+  const fetchKnowledgeBase = useCallback((quiet = false) => {
+    const isCurrent = beginRequest();
+    return Promise.all([
+      getRAGDocuments(),
+      getTeacherTasks(),
+      getRAGEmbeddingStatus(),
+    ]).then(([documentRows, taskRows, provider]) => {
+      if (!isCurrent()) return;
       setDocuments(documentRows ?? []);
       setTasks(taskRows ?? []);
       setEmbeddingStatus(provider);
-    } catch (error) {
+    }).catch((error) => {
+      if (!isCurrent()) return;
       console.error(error);
       if (!quiet) {
         setLoadError(getApiErrorMessage(error, "Bilimlar bazasini yuklab bo‘lmadi."));
       }
-    } finally {
-      if (!quiet) setLoading(false);
+    }).finally(() => {
+      if (isCurrent()) setLoading(false);
+    });
+  }, [beginRequest]);
+
+  // A user-initiated refresh may update loading state before the network call.
+  async function reload(quiet = false) {
+    if (!quiet) {
+      setLoading(true);
+      setLoadError("");
     }
+    await fetchKnowledgeBase(quiet);
   }
 
   useEffect(() => {
-    void reload();
-  }, []);
+    void fetchKnowledgeBase();
+  }, [fetchKnowledgeBase]);
 
   function resetUploadForm() {
     setUploadTitle("");
@@ -257,11 +271,11 @@ export default function KnowledgeBasePage() {
   async function handleUpload() {
     if (!uploadFile || uploadTitle.trim().length < 3) return;
     if (!/\.(pdf|docx)$/i.test(uploadFile.name)) {
-      toast.error("Faqat PDF yoki DOCX fayl yuklash mumkin.");
+      toast.error(t("Faqat PDF yoki DOCX fayl yuklash mumkin."));
       return;
     }
     if (uploadFile.size > MAX_FILE_SIZE) {
-      toast.error("Fayl hajmi 25 MB dan oshmasligi kerak.");
+      toast.error(t("Fayl hajmi 25 MB dan oshmasligi kerak."));
       return;
     }
 
@@ -273,13 +287,13 @@ export default function KnowledgeBasePage() {
         auto_embed: autoEmbed,
         file: uploadFile,
       });
-      toast.success(`Material background navbatga qo‘yildi. Job #${result.job.id}`);
+      toast.success(t("Material background navbatga qo‘yildi. Job #{0}", result.job.id));
       setJobsRefreshKey((value) => value + 1);
       setUploadOpen(false);
       resetUploadForm();
       await reload(true);
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Hujjatni yuklashda xatolik yuz berdi."));
+      toast.error(t(getApiErrorMessage(error, "Hujjatni yuklashda xatolik yuz berdi.")));
     } finally {
       setUploading(false);
     }
@@ -290,11 +304,11 @@ export default function KnowledgeBasePage() {
       setSelectedDocument(document);
       setBusyAction("embed");
       const job = await embedRAGDocumentBackground(document.id);
-      toast.success(`Embedding navbatga qo‘yildi. Job #${job.id}`);
+      toast.success(t("Embedding navbatga qo‘yildi. Job #{0}", job.id));
       setJobsRefreshKey((value) => value + 1);
       await reload(true);
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Embedding yaratilmadi."));
+      toast.error(t(getApiErrorMessage(error, "Embedding yaratilmadi.")));
     } finally {
       setBusyAction(null);
     }
@@ -315,11 +329,11 @@ export default function KnowledgeBasePage() {
         title: editTitle.trim(),
         task_id: editTaskId ? Number(editTaskId) : null,
       });
-      toast.success("Hujjat ma’lumotlari yangilandi.");
+      toast.success(t("Hujjat ma’lumotlari yangilandi."));
       setEditOpen(false);
       await reload();
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Hujjat yangilanmadi."));
+      toast.error(t(getApiErrorMessage(error, "Hujjat yangilanmadi.")));
     } finally {
       setBusyAction(null);
     }
@@ -333,7 +347,7 @@ export default function KnowledgeBasePage() {
     try {
       setChunks(await getRAGDocumentChunks(document.id));
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Matn bo‘laklari yuklanmadi."));
+      toast.error(t(getApiErrorMessage(error, "Matn bo‘laklari yuklanmadi.")));
       setChunks([]);
     } finally {
       setChunksLoading(false);
@@ -345,12 +359,12 @@ export default function KnowledgeBasePage() {
     try {
       setBusyAction("reprocess");
       const job = await reprocessRAGDocumentBackground(selectedDocument.id, true);
-      toast.success(`Qayta ishlash navbatga qo‘yildi. Job #${job.id}`);
+      toast.success(t("Qayta ishlash navbatga qo‘yildi. Job #{0}", job.id));
       setJobsRefreshKey((value) => value + 1);
       setReprocessOpen(false);
       await reload(true);
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Hujjatni qayta ishlashda xatolik yuz berdi."));
+      toast.error(t(getApiErrorMessage(error, "Hujjatni qayta ishlashda xatolik yuz berdi.")));
     } finally {
       setBusyAction(null);
     }
@@ -361,11 +375,11 @@ export default function KnowledgeBasePage() {
     try {
       setBusyAction("delete");
       await deleteRAGDocument(selectedDocument.id);
-      toast.success("Hujjat bilimlar bazasidan o‘chirildi.");
+      toast.success(t("Hujjat bilimlar bazasidan o‘chirildi."));
       setDeleteOpen(false);
       await reload();
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Hujjat o‘chirilmadi."));
+      toast.error(t(getApiErrorMessage(error, "Hujjat o‘chirilmadi.")));
     } finally {
       setBusyAction(null);
     }
@@ -382,34 +396,34 @@ export default function KnowledgeBasePage() {
         document_ids: searchDocumentId ? [Number(searchDocumentId)] : undefined,
       });
       setSearchResult(result);
-      if (!result.hits.length) toast.info("Mos matn bo‘lagi topilmadi.");
+      if (!result.hits.length) toast.info(t("Mos matn bo‘lagi topilmadi."));
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Semantik qidiruv bajarilmadi."));
+      toast.error(t(getApiErrorMessage(error, "Semantik qidiruv bajarilmadi.")));
     } finally {
       setSearching(false);
     }
   }
 
-  if (loading) return <LoadingState title="Bilimlar bazasi yuklanmoqda..." />;
+  if (loading) return <LoadingState title={t("Bilimlar bazasi yuklanmoqda...")} />;
   if (loadError) return <ErrorState description={loadError} onRetry={() => void reload()} />;
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Bilimlar bazasi"
-        subtitle="AI Mentor javoblari uchun PDF va DOCX o‘quv-metodik materiallarni boshqaring."
+        title={t("Bilimlar bazasi")}
+        subtitle={t("AI Mentor javoblari uchun PDF va DOCX o‘quv-metodik materiallarni boshqaring.")}
         right={
           <Button onClick={() => setUploadOpen(true)}>
-            <Plus /> Material yuklash
+            <Plus />{t("Material yuklash")}
           </Button>
         }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <SummaryCard title="Materiallar" value={summary.total} hint="Jami hujjatlar" icon={<FileArchive className="h-5 w-5" />} />
-        <SummaryCard title="Qayta ishlangan" value={summary.ready} hint="RAG uchun tayyor" icon={<CheckCircle2 className="h-5 w-5" />} />
-        <SummaryCard title="Embedding tayyor" value={summary.embedded} hint="Semantik qidiruvda qatnashadi" icon={<BrainCircuit className="h-5 w-5" />} />
-        <SummaryCard title="Matn bo‘laklari" value={summary.chunksTotal} hint="Jami chunklar" icon={<Database className="h-5 w-5" />} />
+        <SummaryCard title={t("Materiallar")} value={summary.total} hint={t("Jami hujjatlar")} icon={<FileArchive className="h-5 w-5" />} />
+        <SummaryCard title={t("Qayta ishlangan")} value={summary.ready} hint={t("RAG uchun tayyor")} icon={<CheckCircle2 className="h-5 w-5" />} />
+        <SummaryCard title={t("Embedding tayyor")} value={summary.embedded} hint={t("Semantik qidiruvda qatnashadi")} icon={<BrainCircuit className="h-5 w-5" />} />
+        <SummaryCard title={t("Matn bo‘laklari")} value={summary.chunksTotal} hint={t("Jami chunklar")} icon={<Database className="h-5 w-5" />} />
       </div>
 
 
@@ -423,14 +437,14 @@ export default function KnowledgeBasePage() {
           <div className="flex min-w-0 items-center gap-3">
             <div className="rounded-xl border bg-muted/40 p-2.5"><Sparkles className="h-5 w-5" /></div>
             <div className="min-w-0">
-              <p className="font-medium">Embedding modeli</p>
+              <p className="font-medium">{t("Embedding modeli")}</p>
               <p className="truncate text-sm text-muted-foreground">
-                {embeddingStatus?.model ?? "—"} · {embeddingStatus?.dimensions ?? 0} o‘lcham · {embeddingStatus?.provider ?? "—"}
+                {embeddingStatus?.model ?? "—"} · {t("O‘lchamlar soni: {0}", embeddingStatus?.dimensions ?? 0)} · {" "} {embeddingStatus?.provider ?? "—"}
               </p>
             </div>
           </div>
           <Badge variant={embeddingStatus?.loaded ? "default" : "secondary"}>
-            {embeddingStatus?.loaded ? "Model xotirada" : "Birinchi so‘rovda yuklanadi"}
+            {embeddingStatus?.loaded ? t("Model xotirada") : t("Birinchi so‘rovda yuklanadi")}
           </Badge>
         </CardContent>
       </Card>
@@ -439,29 +453,29 @@ export default function KnowledgeBasePage() {
         <CardContent className="grid gap-3 p-4 md:grid-cols-[1fr_190px_220px_auto]">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nomi yoki fayl bo‘yicha qidirish..." className="pl-9" />
+            <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("Nomi yoki fayl bo‘yicha qidirish...")} className="pl-9" />
           </div>
           <select value={statusFilter} onChange={(event: ChangeEvent<HTMLSelectElement>) => setStatusFilter(event.target.value as "all" | RAGDocumentStatus)} className="h-9 rounded-md border bg-background px-3 text-sm">
-            <option value="all">Barcha statuslar</option>
-            <option value="ready">Tayyor</option>
-            <option value="processing">Qayta ishlanmoqda</option>
-            <option value="failed">Xatolik</option>
-            <option value="uploaded">Yuklandi</option>
+            <option value="all">{t("Barcha statuslar")}</option>
+            <option value="ready">{t("Tayyor")}</option>
+            <option value="processing">{t("Qayta ishlanmoqda")}</option>
+            <option value="failed">{t("Xatolik")}</option>
+            <option value="uploaded">{t("Yuklandi")}</option>
           </select>
           <select value={taskFilter} onChange={(event: ChangeEvent<HTMLSelectElement>) => setTaskFilter(event.target.value)} className="h-9 rounded-md border bg-background px-3 text-sm">
-            <option value="all">Barcha materiallar</option>
-            <option value="general">Umumiy materiallar</option>
+            <option value="all">{t("Barcha materiallar")}</option>
+            <option value="general">{t("Umumiy materiallar")}</option>
             {tasks.map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}
           </select>
-          <Button variant="outline" onClick={() => void reload()}><RefreshCcw /> Yangilash</Button>
+          <Button variant="outline" onClick={() => void reload()}><RefreshCcw />{t("Yangilash")}</Button>
         </CardContent>
       </Card>
 
       {filteredDocuments.length === 0 ? (
         <EmptyState
-          title={documents.length ? "Filtr bo‘yicha material topilmadi" : "Bilimlar bazasi bo‘sh"}
-          description={documents.length ? "Qidiruv yoki filtrlarni o‘zgartiring." : "AI Mentor foydalanishi uchun birinchi PDF yoki DOCX materialni yuklang."}
-          action={!documents.length ? <Button onClick={() => setUploadOpen(true)}><UploadCloud /> Material yuklash</Button> : undefined}
+          title={documents.length ? t("Filtr bo‘yicha material topilmadi") : t("Bilimlar bazasi bo‘sh")}
+          description={documents.length ? t("Qidiruv yoki filtrlarni o‘zgartiring.") : t("AI Mentor foydalanishi uchun birinchi PDF yoki DOCX materialni yuklang.")}
+          action={!documents.length ? <Button onClick={() => setUploadOpen(true)}><UploadCloud />{t("Material yuklash")}</Button> : undefined}
         />
       ) : (
         <div className="grid gap-4 xl:grid-cols-2">
@@ -490,15 +504,15 @@ export default function KnowledgeBasePage() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-2 gap-3 text-sm">
-                    <div><p className="text-xs text-muted-foreground">Bog‘langan topshiriq</p><p className="mt-1 line-clamp-1 font-medium">{task?.title ?? "Umumiy material"}</p></div>
-                    <div><p className="text-xs text-muted-foreground">Hajmi</p><p className="mt-1 font-medium">{formatBytes(document.file_size_bytes)}</p></div>
-                    <div><p className="text-xs text-muted-foreground">Chunklar</p><p className="mt-1 font-medium">{document.chunk_count} ta</p></div>
-                    <div><p className="text-xs text-muted-foreground">Yangilangan</p><p className="mt-1 font-medium">{formatDate(document.updated_at)}</p></div>
+                    <div><p className="text-xs text-muted-foreground">{t("Bog‘langan topshiriq")}</p><p className="mt-1 line-clamp-1 font-medium">{task?.title ?? t("Umumiy material")}</p></div>
+                    <div><p className="text-xs text-muted-foreground">{t("Hajmi")}</p><p className="mt-1 font-medium">{formatBytes(document.file_size_bytes)}</p></div>
+                    <div><p className="text-xs text-muted-foreground">{t("Chunklar")}</p><p className="mt-1 font-medium">{document.chunk_count}{t("ta")}</p></div>
+                    <div><p className="text-xs text-muted-foreground">{t("Yangilangan")}</p><p className="mt-1 font-medium">{formatDate(document.updated_at)}</p></div>
                   </div>
 
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs text-muted-foreground">
-                      <span>Embedding: {document.embedded_chunk_count}/{document.chunk_count}</span>
+                      <span>{t("Embedding:")} {" "} {document.embedded_chunk_count}/{document.chunk_count}</span>
                       <span>{embeddingPercent}%</span>
                     </div>
                     <Progress value={embeddingPercent} />
@@ -509,14 +523,14 @@ export default function KnowledgeBasePage() {
                   ) : null}
 
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" variant="outline" onClick={() => void openChunks(document)}><BookOpenCheck /> Chunklar</Button>
-                    <Button size="sm" variant="outline" onClick={() => openEdit(document)}><Pencil /> Tahrirlash</Button>
+                    <Button size="sm" variant="outline" onClick={() => void openChunks(document)}><BookOpenCheck />{t("Chunklar")}</Button>
+                    <Button size="sm" variant="outline" onClick={() => openEdit(document)}><Pencil />{t("Tahrirlash")}</Button>
                     <Button size="sm" onClick={() => void handleEmbed(document)} disabled={isBusy || document.status !== "ready"}>
                       {isBusy && busyAction === "embed" ? <Loader2 className="animate-spin" /> : <BrainCircuit />}
-                      {document.embedding_status === "ready" ? "Qayta embedding" : "Embedding"}
+                      {document.embedding_status === "ready" ? t("Qayta embedding") : t("Embedding")}
                     </Button>
                     <Button size="sm" variant="secondary" onClick={() => { setSelectedDocument(document); setReprocessOpen(true); }} disabled={isBusy}>
-                      <RefreshCcw /> Reprocess
+                      <RefreshCcw />{t("Reprocess")}
                     </Button>
                     <Button size="sm" variant="destructive" onClick={() => { setSelectedDocument(document); setDeleteOpen(true); }} disabled={isBusy}>
                       <Trash2 />
@@ -531,34 +545,34 @@ export default function KnowledgeBasePage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg"><Search className="h-5 w-5" /> Semantik qidiruv testi</CardTitle>
-          <p className="text-sm text-muted-foreground">Materiallar AI Mentor savoliga qanchalik mos topilishini tekshiring.</p>
+          <CardTitle className="flex items-center gap-2 text-lg"><Search className="h-5 w-5" />{t("Semantik qidiruv testi")}</CardTitle>
+          <p className="text-sm text-muted-foreground">{t("Materiallar AI Mentor savoliga qanchalik mos topilishini tekshiring.")}</p>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-3 lg:grid-cols-[1fr_260px_auto]">
-            <Textarea value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Masalan: Kredit-modul tizimida mustaqil ta’limning ahamiyati nimada?" className="min-h-20" />
+            <Textarea value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder={t("Masalan: Kredit-modul tizimida mustaqil ta’limning ahamiyati nimada?")} className="min-h-20" />
             <select value={searchDocumentId} onChange={(event: ChangeEvent<HTMLSelectElement>) => setSearchDocumentId(event.target.value)} className="min-h-10 rounded-md border bg-background px-3 text-sm">
-              <option value="">Barcha embedded materiallar</option>
+              <option value="">{t("Barcha embedded materiallar")}</option>
               {documents.filter((item) => item.embedding_status === "ready").map((document) => <option key={document.id} value={document.id}>{document.title}</option>)}
             </select>
             <Button className="self-end" onClick={() => void handleSemanticSearch()} disabled={searching || searchQuery.trim().length < 2}>
-              {searching ? <Loader2 className="animate-spin" /> : <Search />} Qidirish
+              {searching ? <Loader2 className="animate-spin" /> : <Search />}{t("Qidirish")}
             </Button>
           </div>
 
           {searchResult ? (
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-sm"><span className="font-medium">Topilgan natijalar</span><span className="text-muted-foreground">{searchResult.hits.length} ta</span></div>
+              <div className="flex items-center justify-between text-sm"><span className="font-medium">{t("Topilgan natijalar")}</span><span className="text-muted-foreground">{searchResult.hits.length}{t("ta")}</span></div>
               {searchResult.hits.length ? searchResult.hits.map((hit, index) => (
                 <div key={`${hit.chunk.id}-${index}`} className="rounded-xl border p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="font-medium">{index + 1}. {hit.document.title}</div>
-                    <Badge variant="secondary">{Math.round(hit.score * 100)}% mos</Badge>
+                    <Badge variant="secondary">{Math.round(hit.score * 100)}{t("% mos")}</Badge>
                   </div>
-                  <p className="mt-2 text-xs text-muted-foreground">Matn bo‘lagi {hit.chunk.chunk_index + 1}{hit.chunk.page_number_start ? ` · ${hit.chunk.page_number_start}-bet` : ""}</p>
+                  <p className="mt-2 text-xs text-muted-foreground">{t("Matn bo‘lagi")} {" "} {hit.chunk.chunk_index + 1}{hit.chunk.page_number_start ? t(" · {0}-bet", hit.chunk.page_number_start) : ""}</p>
                   <p className="mt-3 whitespace-pre-wrap text-sm leading-6">{hit.chunk.content}</p>
                 </div>
-              )) : <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Mos natija topilmadi.</p>}
+              )) : <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">{t("Mos natija topilmadi.")}</p>}
             </div>
           ) : null}
         </CardContent>
@@ -567,61 +581,61 @@ export default function KnowledgeBasePage() {
       <Dialog open={uploadOpen} onOpenChange={(open) => { setUploadOpen(open); if (!open && !uploading) resetUploadForm(); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Yangi material yuklash</DialogTitle>
-            <DialogDescription>PDF yoki DOCX material background navbatga qo‘yiladi; chunklash va embedding jarayonini sahifada kuzatasiz.</DialogDescription>
+            <DialogTitle>{t("Yangi material yuklash")}</DialogTitle>
+            <DialogDescription>{t("PDF yoki DOCX material background navbatga qo‘yiladi; chunklash va embedding jarayonini sahifada kuzatasiz.")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="space-y-2"><Label htmlFor="rag-title">Material nomi</Label><Input id="rag-title" value={uploadTitle} onChange={(event) => setUploadTitle(event.target.value)} placeholder="Muhandislik grafikasi — 1-ma’ruza" /></div>
-            <div className="space-y-2"><Label htmlFor="rag-task">Topshiriqqa bog‘lash</Label><select id="rag-task" value={uploadTaskId} onChange={(event: ChangeEvent<HTMLSelectElement>) => setUploadTaskId(event.target.value)} className="h-9 w-full rounded-md border bg-background px-3 text-sm"><option value="">Umumiy material</option>{tasks.map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}</select><p className="text-xs text-muted-foreground">Umumiy material shu o‘qituvchining barcha talabalariga RAG kontekstida ko‘rinadi.</p></div>
-            <div className="space-y-2"><Label htmlFor="rag-file">Fayl</Label><Input id="rag-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(event) => setUploadFile(event.target.files?.[0] ?? null)} /><p className="text-xs text-muted-foreground">PDF yoki DOCX, maksimal 25 MB.</p></div>
-            <label className="flex items-start gap-3 rounded-lg border p-3 text-sm"><input type="checkbox" checked={autoEmbed} onChange={(event: ChangeEvent<HTMLInputElement>) => setAutoEmbed(event.target.checked)} className="mt-1" /><span><span className="font-medium">Chunklashdan keyin embeddingni avtomatik yaratish</span><span className="mt-1 block text-xs text-muted-foreground">Jarayon background worker orqali bajariladi; sahifani yopib qaytsangiz ham job holati saqlanadi.</span></span></label>
+            <div className="space-y-2"><Label htmlFor="rag-title">{t("Material nomi")}</Label><Input id="rag-title" value={uploadTitle} onChange={(event) => setUploadTitle(event.target.value)} placeholder={t("Muhandislik grafikasi — 1-ma’ruza")} /></div>
+            <div className="space-y-2"><Label htmlFor="rag-task">{t("Topshiriqqa bog‘lash")}</Label><select id="rag-task" value={uploadTaskId} onChange={(event: ChangeEvent<HTMLSelectElement>) => setUploadTaskId(event.target.value)} className="h-9 w-full rounded-md border bg-background px-3 text-sm"><option value="">{t("Umumiy material")}</option>{tasks.map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}</select><p className="text-xs text-muted-foreground">{t("Umumiy material shu o‘qituvchining barcha talabalariga RAG kontekstida ko‘rinadi.")}</p></div>
+            <div className="space-y-2"><Label htmlFor="rag-file">{t("Fayl")}</Label><Input id="rag-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(event) => setUploadFile(event.target.files?.[0] ?? null)} /><p className="text-xs text-muted-foreground">{t("PDF yoki DOCX, maksimal 25 MB.")}</p></div>
+            <label className="flex items-start gap-3 rounded-lg border p-3 text-sm"><input type="checkbox" checked={autoEmbed} onChange={(event: ChangeEvent<HTMLInputElement>) => setAutoEmbed(event.target.checked)} className="mt-1" /><span><span className="font-medium">{t("Chunklashdan keyin embeddingni avtomatik yaratish")}</span><span className="mt-1 block text-xs text-muted-foreground">{t("Jarayon background worker orqali bajariladi; sahifani yopib qaytsangiz ham job holati saqlanadi.")}</span></span></label>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setUploadOpen(false)} disabled={uploading}>Bekor qilish</Button>
-            <Button onClick={() => void handleUpload()} disabled={uploading || !uploadFile || uploadTitle.trim().length < 3}>{uploading ? <Loader2 className="animate-spin" /> : <UploadCloud />} Yuklash</Button>
+            <Button variant="outline" onClick={() => setUploadOpen(false)} disabled={uploading}>{t("Bekor qilish")}</Button>
+            <Button onClick={() => void handleUpload()} disabled={uploading || !uploadFile || uploadTitle.trim().length < 3}>{uploading ? <Loader2 className="animate-spin" /> : <UploadCloud />}{t("Yuklash")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Materialni tahrirlash</DialogTitle><DialogDescription>Material nomi va topshiriq bilan bog‘lanishini yangilang.</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>{t("Materialni tahrirlash")}</DialogTitle><DialogDescription>{t("Material nomi va topshiriq bilan bog‘lanishini yangilang.")}</DialogDescription></DialogHeader>
           <div className="space-y-4">
-            <div className="space-y-2"><Label htmlFor="edit-rag-title">Material nomi</Label><Input id="edit-rag-title" value={editTitle} onChange={(event) => setEditTitle(event.target.value)} /></div>
-            <div className="space-y-2"><Label htmlFor="edit-rag-task">Topshiriq</Label><select id="edit-rag-task" value={editTaskId} onChange={(event: ChangeEvent<HTMLSelectElement>) => setEditTaskId(event.target.value)} className="h-9 w-full rounded-md border bg-background px-3 text-sm"><option value="">Umumiy material</option>{tasks.map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}</select></div>
+            <div className="space-y-2"><Label htmlFor="edit-rag-title">{t("Material nomi")}</Label><Input id="edit-rag-title" value={editTitle} onChange={(event) => setEditTitle(event.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="edit-rag-task">{t("Topshiriq")}</Label><select id="edit-rag-task" value={editTaskId} onChange={(event: ChangeEvent<HTMLSelectElement>) => setEditTaskId(event.target.value)} className="h-9 w-full rounded-md border bg-background px-3 text-sm"><option value="">{t("Umumiy material")}</option>{tasks.map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}</select></div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setEditOpen(false)} disabled={busyAction === "edit"}>Bekor qilish</Button><Button onClick={() => void handleEdit()} disabled={busyAction === "edit" || editTitle.trim().length < 3}>{busyAction === "edit" ? <Loader2 className="animate-spin" /> : <Pencil />} Saqlash</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setEditOpen(false)} disabled={busyAction === "edit"}>{t("Bekor qilish")}</Button><Button onClick={() => void handleEdit()} disabled={busyAction === "edit" || editTitle.trim().length < 3}>{busyAction === "edit" ? <Loader2 className="animate-spin" /> : <Pencil />}{t("Saqlash")}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={chunksOpen} onOpenChange={setChunksOpen}>
         <DialogContent className="max-h-[90vh] max-w-4xl overflow-hidden">
-          <DialogHeader><DialogTitle>{selectedDocument?.title ?? "Matn bo‘laklari"}</DialogTitle><DialogDescription>Ajratilgan chunklar va embedding holatini ko‘ring.</DialogDescription></DialogHeader>
-          <div className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={chunkQuery} onChange={(event) => setChunkQuery(event.target.value)} placeholder="Chunk matnidan qidirish..." className="pl-9" /></div>
+          <DialogHeader><DialogTitle>{selectedDocument?.title ?? t("Matn bo‘laklari")}</DialogTitle><DialogDescription>{t("Ajratilgan chunklar va embedding holatini ko‘ring.")}</DialogDescription></DialogHeader>
+          <div className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={chunkQuery} onChange={(event) => setChunkQuery(event.target.value)} placeholder={t("Chunk matnidan qidirish...")} className="pl-9" /></div>
           <div className="max-h-[60vh] space-y-3 overflow-y-auto pr-1">
             {chunksLoading ? <div className="flex justify-center py-12"><Loader2 className="h-7 w-7 animate-spin" /></div> : filteredChunks.length ? filteredChunks.map((chunk) => (
               <div key={chunk.id} className="rounded-xl border p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2"><div className="font-medium">Matn bo‘lagi {chunk.chunk_index + 1}</div><div className="flex gap-2"><Badge variant="outline">{chunk.char_count ?? chunk.content.length} belgi</Badge><Badge variant={chunk.embedding_model ? "default" : "secondary"}>{chunk.embedding_model ? "Embedded" : "Embedding yo‘q"}</Badge></div></div>
-                <p className="mt-1 text-xs text-muted-foreground">{chunk.section_title ?? "Bo‘lim nomi aniqlanmagan"}{chunk.page_number_start ? ` · ${chunk.page_number_start}-bet` : ""}</p>
+                <div className="flex flex-wrap items-center justify-between gap-2"><div className="font-medium">{t("Matn bo‘lagi")} {" "} {chunk.chunk_index + 1}</div><div className="flex gap-2"><Badge variant="outline">{t("Belgilar: {0}", chunk.char_count ?? chunk.content.length)}</Badge><Badge variant={chunk.embedding_model ? "default" : "secondary"}>{chunk.embedding_model ? t("Embedded") : t("Embedding yo‘q")}</Badge></div></div>
+                <p className="mt-1 text-xs text-muted-foreground">{chunk.section_title ?? t("Bo‘lim nomi aniqlanmagan")}{chunk.page_number_start ? t(" · {0}-bet", chunk.page_number_start) : ""}</p>
                 <p className="mt-3 whitespace-pre-wrap text-sm leading-6">{chunk.content}</p>
               </div>
-            )) : <p className="py-12 text-center text-sm text-muted-foreground">Chunk topilmadi.</p>}
+            )) : <p className="py-12 text-center text-sm text-muted-foreground">{t("Chunk topilmadi.")}</p>}
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setChunksOpen(false)}>Yopish</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setChunksOpen(false)}>{t("Yopish")}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
       <AlertDialog open={reprocessOpen} onOpenChange={setReprocessOpen}>
         <AlertDialogContent>
-          <AlertDialogHeader><AlertDialogTitle>Hujjatni qayta ishlaysizmi?</AlertDialogTitle><AlertDialogDescription>Eski chunklar va embeddinglar yangilanadi. Background worker hujjatni qayta chunklab, embeddingni avtomatik yaratadi.</AlertDialogDescription></AlertDialogHeader>
-          <AlertDialogFooter><AlertDialogCancel disabled={busyAction === "reprocess"}>Bekor qilish</AlertDialogCancel><AlertDialogAction onClick={(event) => { event.preventDefault(); void handleReprocess(); }} disabled={busyAction === "reprocess"}>{busyAction === "reprocess" ? "Qayta ishlanmoqda..." : "Reprocess qilish"}</AlertDialogAction></AlertDialogFooter>
+          <AlertDialogHeader><AlertDialogTitle>{t("Hujjatni qayta ishlaysizmi?")}</AlertDialogTitle><AlertDialogDescription>{t("Eski chunklar va embeddinglar yangilanadi. Background worker hujjatni qayta chunklab, embeddingni avtomatik yaratadi.")}</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel disabled={busyAction === "reprocess"}>{t("Bekor qilish")}</AlertDialogCancel><AlertDialogAction onClick={(event) => { event.preventDefault(); void handleReprocess(); }} disabled={busyAction === "reprocess"}>{busyAction === "reprocess" ? t("Qayta ishlanmoqda...") : t("Reprocess qilish")}</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
-          <AlertDialogHeader><AlertDialogTitle>Materialni o‘chirasizmi?</AlertDialogTitle><AlertDialogDescription>“{selectedDocument?.title}” hujjati, uning chunklari va embeddinglari butunlay o‘chiriladi. Bu amalni ortga qaytarib bo‘lmaydi.</AlertDialogDescription></AlertDialogHeader>
-          <AlertDialogFooter><AlertDialogCancel disabled={busyAction === "delete"}>Bekor qilish</AlertDialogCancel><AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={(event) => { event.preventDefault(); void handleDelete(); }} disabled={busyAction === "delete"}>{busyAction === "delete" ? "O‘chirilmoqda..." : "O‘chirish"}</AlertDialogAction></AlertDialogFooter>
+          <AlertDialogHeader><AlertDialogTitle>{t("Materialni o‘chirasizmi?")}</AlertDialogTitle><AlertDialogDescription>“{selectedDocument?.title}{t("” hujjati, uning chunklari va embeddinglari butunlay o‘chiriladi. Bu amalni ortga qaytarib bo‘lmaydi.")}</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel disabled={busyAction === "delete"}>{t("Bekor qilish")}</AlertDialogCancel><AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={(event) => { event.preventDefault(); void handleDelete(); }} disabled={busyAction === "delete"}>{busyAction === "delete" ? t("O‘chirilmoqda...") : t("O‘chirish")}</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
